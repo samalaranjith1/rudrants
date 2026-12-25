@@ -7,6 +7,7 @@ import { Textarea } from '../ui/textarea';
 import { Card, CardContent } from '../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { toast } from 'sonner@2.0.3';
+import { SampleContentNotice } from '../SampleContentNotice';
 
 interface ContactProps {
   onNavigate: (page: string) => void;
@@ -29,25 +30,17 @@ export function Contact({ onNavigate }: ContactProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.name || !formData.email || !formData.message) {
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       toast.error('Please fill in all required fields');
       return;
     }
 
-    if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    if (!/\S+@\S+\.\S+/.test(formData.email.trim())) {
       toast.error('Please enter a valid email address');
       return;
     }
 
-    toast.success('Thank you for contacting us! We will get back to you within 24 hours.');
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      company: '',
-      subject: '',
-      message: '',
-    });
+    toast.info('Demo only: your message was not sent or saved.');
   };
 
   const offices = [
@@ -96,6 +89,11 @@ export function Contact({ onNavigate }: ContactProps) {
             {/* Contact Form */}
             <div>
               <h2 className="mb-6">Send Us a Message</h2>
+              <div className="mb-6">
+                <SampleContentNotice>
+                  This contact form is a prototype and does not send or store messages.
+                </SampleContentNotice>
+              </div>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <Label htmlFor="name">Full Name *</Label>
@@ -171,7 +169,7 @@ export function Contact({ onNavigate }: ContactProps) {
                 </div>
 
                 <Button type="submit" className="bg-blue-600 hover:bg-blue-700 w-full" size="lg">
-                  Send Message <Send className="ml-2 h-5 w-5" />
+                  Preview Message (Not Sent) <Send className="ml-2 h-5 w-5" />
                 </Button>
               </form>
             </div>
@@ -252,6 +250,11 @@ export function Contact({ onNavigate }: ContactProps) {
           <div className="text-center mb-16">
             <h2 className="mb-4">Our Global Offices</h2>
             <p className="text-gray-600">Find us in major cities around the world</p>
+          </div>
+          <div className="mb-8">
+            <SampleContentNotice>
+              Office locations and contact details are sample content and must be verified before publication.
+            </SampleContentNotice>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {offices.map((office, index) => (

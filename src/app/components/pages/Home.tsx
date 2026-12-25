@@ -5,6 +5,7 @@ import { ImageWithFallback } from '../figma/ImageWithFallback';
 import { GlassyCard } from '../ui/glassy-card';
 import { motion } from 'motion/react';
 import { ServicesShowcase } from '../ServicesShowcase';
+import { SampleContentNotice } from '../SampleContentNotice';
 
 interface HomeProps {
   onNavigate: (page: string) => void;
@@ -126,6 +127,12 @@ export function Home({ onNavigate }: HomeProps) {
         </div>
       </section>
 
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <SampleContentNotice>
+          Metrics, project summaries, and testimonials below are examples and are not verified client results.
+        </SampleContentNotice>
+      </div>
+
       {/* Stats Section */}
       <section className="py-12 md:py-16 bg-gradient-to-br from-blue-50 via-white to-purple-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -189,7 +196,7 @@ export function Home({ onNavigate }: HomeProps) {
             </div>
             <h2 className="mb-4">Featured Projects</h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Delivering transformative solutions to global enterprises
+              Illustrative project examples; replace with approved client stories before publication.
             </p>
           </motion.div>
 
@@ -280,10 +287,10 @@ export function Home({ onNavigate }: HomeProps) {
                   </div>
 
                   <button
-                    onClick={() => onNavigate('about')}
+                    onClick={() => onNavigate('contact')}
                     className="text-orange-600 hover:text-orange-700 flex items-center group/btn w-full justify-center py-2 text-sm md:text-base font-medium border-t border-gray-100 mt-2 pt-3 transition-colors"
                   >
-                    Learn More 
+                    Discuss a similar project
                     <ArrowRight className="ml-2 h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
                   </button>
                 </div>
@@ -298,12 +305,12 @@ export function Home({ onNavigate }: HomeProps) {
             className="text-center mt-10"
           >
             <Button
-              onClick={() => onNavigate('about')}
+              onClick={() => onNavigate('contact')}
               variant="outline"
               size="lg"
               className="border-2 border-orange-600 text-orange-600 hover:bg-orange-50"
             >
-              View All Case Studies
+              Discuss a similar project
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </motion.div>
@@ -325,7 +332,7 @@ export function Home({ onNavigate }: HomeProps) {
             </div>
             <h2 className="mb-4">What Our Clients Say</h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Trusted by leading organizations worldwide
+              Sample testimonial text for layout preview only; replace with client-approved quotes.
             </p>
           </motion.div>
 

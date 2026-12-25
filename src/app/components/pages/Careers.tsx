@@ -5,6 +5,7 @@ import { Input } from '../ui/input';
 import { Card, CardContent } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { SampleContentNotice } from '../SampleContentNotice';
 
 interface CareersProps {
   onNavigate: (page: string) => void;
@@ -140,6 +141,12 @@ export function Careers({ onNavigate }: CareersProps) {
         </div>
       </section>
 
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <SampleContentNotice>
+          Job listings, vacancy counts, and benefits are sample content, not live openings or offers.
+        </SampleContentNotice>
+      </div>
+
       {/* Benefits Section */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -171,7 +178,7 @@ export function Careers({ onNavigate }: CareersProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="mb-4">Open Positions</h2>
-            <p className="text-gray-600">Find your perfect role and start your journey with us</p>
+            <p className="text-gray-600">Sample roles only; these are not live vacancies.</p>
           </div>
 
           {/* Search and Filters */}
@@ -251,10 +258,10 @@ export function Careers({ onNavigate }: CareersProps) {
                       </div>
                     </div>
                     <Button
-                      onClick={() => onNavigate('client-onboarding')}
+                      onClick={() => onNavigate('contact')}
                       className="bg-blue-600 hover:bg-blue-700"
                     >
-                      Apply Now <ArrowRight className="ml-2 h-4 w-4" />
+                      Ask About This Role <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </div>
                 </CardContent>
@@ -275,7 +282,7 @@ export function Careers({ onNavigate }: CareersProps) {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="mb-6">Don't See the Right Role?</h2>
           <p className="mb-8 text-blue-100">
-            We're always looking for talented individuals. Send us your resume and we'll keep you in mind for future opportunities.
+            Contact our team about future opportunities. The application workflow is not connected yet.
           </p>
           <Button
             onClick={() => onNavigate('contact')}

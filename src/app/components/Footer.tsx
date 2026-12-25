@@ -1,4 +1,4 @@
-import { Linkedin, Twitter, Facebook, Youtube, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
@@ -23,20 +23,9 @@ export function Footer({ onNavigate }: FooterProps) {
             <p className="mb-4">
               Leading the digital transformation journey with innovative solutions and expert consulting.
             </p>
-            <div className="flex space-x-4">
-              <button className="hover:text-blue-400 transition-colors">
-                <Linkedin className="h-5 w-5" />
-              </button>
-              <button className="hover:text-blue-400 transition-colors">
-                <Twitter className="h-5 w-5" />
-              </button>
-              <button className="hover:text-blue-400 transition-colors">
-                <Facebook className="h-5 w-5" />
-              </button>
-              <button className="hover:text-blue-400 transition-colors">
-                <Youtube className="h-5 w-5" />
-              </button>
-            </div>
+            <p className="text-sm text-gray-400">
+              Social profiles will be linked once official accounts are confirmed.
+            </p>
           </div>
 
           {/* Services */}
@@ -140,6 +129,9 @@ export function Footer({ onNavigate }: FooterProps) {
               <li className="flex items-center">
                 <Mail className="h-5 w-5 mr-2 flex-shrink-0" />
                 <span>info@rudrants.com</span>
+              </li>
+              <li className="text-xs text-gray-400">
+                Contact details are sample placeholders and must be verified before launch.
               </li>
             </ul>
           </div>

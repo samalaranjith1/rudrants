@@ -18,42 +18,42 @@ export function FloatingPortalButtons({ onNavigate }: FloatingPortalButtonsProps
   const portals = [
     {
       id: 'client-portal-login',
-      label: 'Client Portal',
+      label: 'Client Portal (Demo)',
       icon: UserCircle,
       gradient: 'from-blue-500/90 to-blue-600/90 hover:from-blue-600 hover:to-blue-700',
       glowColor: 'from-blue-500 to-blue-600',
     },
     {
       id: 'employee-portal-login',
-      label: 'Employee Portal',
+      label: 'Employee Portal (Demo)',
       icon: Users,
       gradient: 'from-green-500/90 to-emerald-600/90 hover:from-green-600 hover:to-emerald-700',
       glowColor: 'from-green-500 to-emerald-600',
     },
     {
       id: 'jobseeker-portal-login',
-      label: 'Job Seeker Portal',
+      label: 'Job Seeker Portal (Demo)',
       icon: Briefcase,
       gradient: 'from-orange-500/90 to-orange-600/90 hover:from-orange-600 hover:to-orange-700',
       glowColor: 'from-orange-500 to-orange-600',
     },
     {
       id: 'investor-portal-login',
-      label: 'Investor Portal',
+      label: 'Investor Portal (Demo)',
       icon: TrendingUp,
       gradient: 'from-purple-500/90 to-purple-600/90 hover:from-purple-600 hover:to-purple-700',
       glowColor: 'from-purple-500 to-purple-600',
     },
     {
       id: 'hr-portal-login',
-      label: 'HR Portal',
+      label: 'HR Portal (Demo)',
       icon: Users,
       gradient: 'from-teal-500/90 to-cyan-600/90 hover:from-teal-600 hover:to-cyan-700',
       glowColor: 'from-teal-500 to-cyan-600',
     },
     {
       id: 'company-portal-login',
-      label: 'Company Portal',
+      label: 'Company Portal (Demo)',
       icon: Shield,
       gradient: 'from-slate-700/90 to-slate-800/90 hover:from-slate-800 hover:to-slate-900',
       glowColor: 'from-amber-500 to-amber-600',
@@ -103,6 +103,8 @@ export function FloatingPortalButtons({ onNavigate }: FloatingPortalButtonsProps
         
         <Button
           onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? 'Close portal demos' : 'Open portal demos'}
+          aria-expanded={isOpen}
           className="relative bg-gradient-to-br from-purple-600/90 via-pink-600/90 to-blue-600/90 hover:from-purple-700 hover:via-pink-700 hover:to-blue-700 backdrop-blur-xl shadow-2xl rounded-full h-14 w-14 md:h-16 md:w-16 p-0 border-2 border-white/30 transition-all hover:shadow-purple-500/50 hover:scale-110"
           size="lg"
         >
@@ -142,7 +144,7 @@ export function FloatingPortalButtons({ onNavigate }: FloatingPortalButtonsProps
           className="absolute -left-20 md:-left-24 top-1/2 -translate-y-1/2 pointer-events-none"
         >
           <div className="bg-gradient-to-r from-purple-600/90 to-blue-600/90 backdrop-blur-md text-white px-3 py-1.5 rounded-lg text-xs shadow-lg border border-white/20">
-            Portals
+            Portal demos
           </div>
         </motion.div>
       )}

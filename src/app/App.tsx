@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { HashRouter, useLocation, useNavigate } from 'react-router';
 import { Toaster } from './components/ui/sonner';
+import { Button } from './components/ui/button';
 import { Navigation } from './components/Navigation';
 import { Footer } from './components/Footer';
 import { FloatingPortalButtons } from './components/FloatingPortalButtons';
@@ -42,8 +44,81 @@ import { HRDashboard } from './components/portals/hr/HRDashboard';
 import { CompanyPortalLogin } from './components/portals/CompanyPortalLogin';
 import { CompanyDashboard } from './components/portals/company/CompanyDashboard';
 
+const supplementalIndustryPages: Record<string, {
+  title: string;
+  description: string;
+  heroImage: string;
+  challenges: string[];
+  solutions: Array<{ title: string; description: string }>;
+  ctaTitle: string;
+  ctaDescription: string;
+}> = {
+  technology: {
+    title: 'Technology',
+    description: 'Support technology companies as they scale products, engineering teams, and cloud platforms.',
+    heroImage: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1080&q=80',
+    challenges: ['Scaling product delivery', 'Managing cloud costs and reliability', 'Integrating customer and operational data'],
+    solutions: [
+      { title: 'Product Engineering', description: 'Build and evolve secure web and mobile products.' },
+      { title: 'Cloud Platforms', description: 'Design scalable infrastructure and delivery pipelines.' },
+      { title: 'Data & AI', description: 'Connect data platforms and practical AI capabilities.' },
+    ],
+    ctaTitle: 'Scale Your Technology Business',
+    ctaDescription: 'Discuss the engineering and platform challenges your team is solving.',
+  },
+  education: {
+    title: 'Education',
+    description: 'Help education providers improve digital learning, campus operations, and access to information.',
+    heroImage: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1080&q=80',
+    challenges: ['Supporting accessible digital learning', 'Connecting student and administrative systems', 'Protecting student and staff information'],
+    solutions: [
+      { title: 'Learning Platforms', description: 'Build digital learning experiences for students and educators.' },
+      { title: 'Campus Systems', description: 'Integrate student, enrollment, and operational workflows.' },
+      { title: 'Data & Reporting', description: 'Create useful reporting for academic and campus teams.' },
+    ],
+    ctaTitle: 'Modernize Education Experiences',
+    ctaDescription: 'Tell us about the digital experience or operational workflow you want to improve.',
+  },
+  telecommunications: {
+    title: 'Telecommunications',
+    description: 'Modernize customer and network operations with connected software, analytics, and cloud engineering.',
+    heroImage: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1080&q=80',
+    challenges: ['Managing complex network operations', 'Improving customer self-service', 'Integrating data across legacy platforms'],
+    solutions: [
+      { title: 'Customer Platforms', description: 'Improve digital onboarding, account management, and support.' },
+      { title: 'Network Analytics', description: 'Turn operational data into service and capacity insights.' },
+      { title: 'Systems Integration', description: 'Connect network, billing, and customer systems.' },
+    ],
+    ctaTitle: 'Connect Your Operations',
+    ctaDescription: 'Explore how modern software and data systems can support your telecom business.',
+  },
+  energy: {
+    title: 'Energy & Utilities',
+    description: 'Support energy and utility teams with modern data, customer, and operational technology solutions.',
+    heroImage: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1080&q=80',
+    challenges: ['Improving asset and field visibility', 'Integrating operational and customer data', 'Supporting resilient, efficient operations'],
+    solutions: [
+      { title: 'Operational Data', description: 'Build reliable pipelines for asset and service data.' },
+      { title: 'Customer Experiences', description: 'Improve service and account workflows across digital channels.' },
+      { title: 'Cloud Modernization', description: 'Modernize applications and platforms for resilient operations.' },
+    ],
+    ctaTitle: 'Modernize Energy Operations',
+    ctaDescription: 'Discuss the systems and workflows your teams want to improve.',
+  },
+};
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
+  return (
+    <HashRouter>
+      <AppContent />
+    </HashRouter>
+  );
+}
+
+function AppContent() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const currentPage = location.pathname.replace(/^\/+|\/+$/g, '') || 'home';
   const [isEmployeeLoggedIn, setIsEmployeeLoggedIn] = useState(false);
   const [isClientLoggedIn, setIsClientLoggedIn] = useState(false);
   const [isJobSeekerLoggedIn, setIsJobSeekerLoggedIn] = useState(false);
@@ -53,8 +128,16 @@ export default function App() {
   const [employeeRole, setEmployeeRole] = useState<'employee' | 'manager' | 'admin'>('employee');
 
   const handleNavigate = (page: string) => {
-    setCurrentPage(page);
+    navigate(page === 'home' ? '/' : `/${page}`);
+    window.scrollTo(0, 0);
   };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = currentPage === 'home'
+      ? 'Rudrants - Software Tech Solutions'
+      : `${currentPage.replace(/-/g, ' ')} | Rudrants`;
+  }, [currentPage]);
 
   const handleEmployeeLogin = (role: 'employee' | 'manager' | 'admin') => {
     setIsEmployeeLoggedIn(true);
@@ -107,6 +190,54 @@ export default function App() {
   };
 
   const renderPage = () => {
+    if (
+      currentPage.startsWith('employee-') &&
+      currentPage !== 'employee-portal-login' &&
+      !isEmployeeLoggedIn
+    ) {
+      return <EmployeePortalLogin onNavigate={handleNavigate} onLogin={handleEmployeeLogin} />;
+    }
+
+    if (
+      currentPage.startsWith('client-portal-') &&
+      currentPage !== 'client-portal-login' &&
+      !isClientLoggedIn
+    ) {
+      return <ClientPortalLogin onNavigate={handleNavigate} onLogin={handleClientLogin} />;
+    }
+
+    if (
+      currentPage.startsWith('jobseeker-portal-') &&
+      currentPage !== 'jobseeker-portal-login' &&
+      !isJobSeekerLoggedIn
+    ) {
+      return <JobSeekerPortalLogin onNavigate={handleNavigate} onLogin={handleJobSeekerLogin} />;
+    }
+
+    if (
+      currentPage.startsWith('investor-portal-') &&
+      currentPage !== 'investor-portal-login' &&
+      !isInvestorLoggedIn
+    ) {
+      return <InvestorPortalLogin onNavigate={handleNavigate} onLogin={handleInvestorLogin} />;
+    }
+
+    if (
+      currentPage.startsWith('hr-portal-') &&
+      currentPage !== 'hr-portal-login' &&
+      !isHRLoggedIn
+    ) {
+      return <HRPortalLogin onNavigate={handleNavigate} onLogin={handleHRLogin} />;
+    }
+
+    if (
+      currentPage.startsWith('company-portal-') &&
+      currentPage !== 'company-portal-login' &&
+      !isCompanyLoggedIn
+    ) {
+      return <CompanyPortalLogin onNavigate={handleNavigate} onLogin={handleCompanyLogin} />;
+    }
+
     switch (currentPage) {
       case 'home':
         return <Home onNavigate={handleNavigate} />;
@@ -755,6 +886,25 @@ export default function App() {
             ctaDescription="Transform manufacturing operations with Industry 4.0 technologies"
           />
         );
+
+      case 'technology':
+      case 'education':
+      case 'telecommunications':
+      case 'energy': {
+        const industry = supplementalIndustryPages[currentPage];
+        return (
+          <IndustryPage
+            onNavigate={handleNavigate}
+            title={industry.title}
+            description={industry.description}
+            heroImage={industry.heroImage}
+            challenges={industry.challenges}
+            solutions={industry.solutions}
+            ctaTitle={industry.ctaTitle}
+            ctaDescription={industry.ctaDescription}
+          />
+        );
+      }
       
       case 'contact':
         return <Contact onNavigate={handleNavigate} />;
@@ -773,6 +923,9 @@ export default function App() {
         return <EmployeeDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} userRole={employeeRole} />;
       
       case 'employee-portal-admin':
+        if (employeeRole !== 'admin') {
+          return <EmployeeDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} userRole={employeeRole} />;
+        }
         return <AdminDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} />;
       
       case 'employee-timesheet':
@@ -856,16 +1009,16 @@ export default function App() {
         return <ClientDashboard onNavigate={handleNavigate} onLogout={handleClientLogout} />;
       
       case 'client-portal-projects':
-        return <ClientProjects onNavigate={handleNavigate} onLogout={handleClientLogout} />;
+        return <ClientProjects onNavigate={handleNavigate} />;
       
       case 'client-portal-invoices':
-        return <ClientInvoices onNavigate={handleNavigate} onLogout={handleClientLogout} />;
+        return <ClientInvoices onNavigate={handleNavigate} />;
       
       case 'client-portal-tickets':
-        return <ClientTickets onNavigate={handleNavigate} onLogout={handleClientLogout} />;
+        return <ClientTickets onNavigate={handleNavigate} />;
       
       case 'client-portal-documents':
-        return <ClientDocuments onNavigate={handleNavigate} onLogout={handleClientLogout} />;
+        return <ClientDocuments onNavigate={handleNavigate} />;
       
       // Job Seeker Portal Routes
       case 'jobseeker-portal-login':
@@ -896,7 +1049,13 @@ export default function App() {
         return <CompanyDashboard onNavigate={handleNavigate} onLogout={handleCompanyLogout} />;
       
       default:
-        return <Home onNavigate={handleNavigate} />;
+        return (
+          <section className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
+            <h1 className="mb-3">Page not found</h1>
+            <p className="mb-6 text-gray-600">The page you requested doesn&apos;t exist.</p>
+            <Button onClick={() => handleNavigate('home')}>Return to home</Button>
+          </section>
+        );
     }
   };
 
@@ -907,6 +1066,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white">
       {!isPortalPage && <Navigation currentPage={currentPage} onNavigate={handleNavigate} />}
+      {isPortalPage && (
+        <div className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900" role="status">
+          Demo portal: sign-in and data are simulated. Do not enter real credentials or rely on this as a secure account.
+        </div>
+      )}
       <main className={!isPortalPage ? 'pt-16 md:pt-20' : ''}>{renderPage()}</main>
       {!isPortalPage && <Footer onNavigate={handleNavigate} />}
       {showFloatingButtons && <FloatingPortalButtons onNavigate={handleNavigate} />}

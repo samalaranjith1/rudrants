@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Checkbox } from '../ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { toast } from 'sonner@2.0.3';
+import { SampleContentNotice } from '../SampleContentNotice';
 
 interface ClientOnboardingProps {
   onNavigate: (page: string) => void;
@@ -136,10 +137,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
 
   const handleSubmit = () => {
     if (validateStep()) {
-      toast.success('Thank you! Your onboarding request has been submitted successfully. Our team will contact you within 24 hours.');
-      setTimeout(() => {
-        onNavigate('home');
-      }, 2000);
+      toast.info('Demo only: your project inquiry was not sent or saved.');
     }
   };
 
@@ -411,6 +409,12 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
           </p>
         </div>
 
+        <div className="mb-6">
+          <SampleContentNotice>
+            This inquiry form is a prototype and does not send or store your information.
+          </SampleContentNotice>
+        </div>
+
         {/* Progress Indicator */}
         <Card className="mb-6 border-slate-200 shadow-sm">
           <CardContent className="p-5 sm:p-6">
@@ -479,7 +483,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
                 </Button>
               ) : (
                 <Button type="button" onClick={handleSubmit} className="bg-green-600 hover:bg-green-700">
-                  Submit inquiry <CheckCircle className="ml-2 h-4 w-4" />
+                  Preview inquiry (not sent) <CheckCircle className="ml-2 h-4 w-4" />
                 </Button>
               )}
             </div>

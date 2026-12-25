@@ -2,6 +2,7 @@ import { Target, Eye, Heart, Award, Users, TrendingUp } from 'lucide-react';
 import { Card, CardContent } from '../ui/card';
 import { ImageWithFallback } from '../figma/ImageWithFallback';
 import { Button } from '../ui/button';
+import { SampleContentNotice } from '../SampleContentNotice';
 
 interface AboutProps {
   onNavigate: (page: string) => void;
@@ -73,6 +74,12 @@ export function About({ onNavigate }: AboutProps) {
           </p>
         </div>
       </section>
+
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <SampleContentNotice>
+          The company history, milestones, team size, and leadership profiles on this page are examples pending verification.
+        </SampleContentNotice>
+      </div>
 
       {/* Mission & Vision */}
       <section className="py-20 bg-white">
@@ -158,7 +165,7 @@ export function About({ onNavigate }: AboutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="mb-4">Our Journey</h2>
-            <p className="text-gray-600">Key milestones in our growth story</p>
+            <p className="text-gray-600">Illustrative milestones; confirm dates and company figures before publication.</p>
           </div>
           <div className="max-w-4xl mx-auto">
             <div className="space-y-8">
@@ -182,7 +189,7 @@ export function About({ onNavigate }: AboutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="mb-4">Our Leadership</h2>
-            <p className="text-gray-600">Meet the team driving our vision forward</p>
+            <p className="text-gray-600">Sample profiles; replace names and portraits with approved team information.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {leadership.map((leader, index) => (

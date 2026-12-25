@@ -73,15 +73,17 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 md:h-20">
           {/* Logo */}
-          <div
-            className="cursor-pointer flex items-center gap-2"
+          <button
+            type="button"
+            className="flex items-center gap-2 text-left"
             onClick={() => handleNavigation('home')}
+            aria-label="Rudrants home"
           >
             <BrandLogo compact />
             <span className="text-lg font-semibold tracking-wide text-slate-900">
               Rudrants
             </span>
-          </div>
+          </button>
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-1">
@@ -210,6 +212,8 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileOpen}
                 className="relative overflow-hidden backdrop-blur-sm bg-white/50 hover:bg-white/70 border border-white/30 shadow-lg"
               >
                 <Menu className="h-6 w-6 text-blue-600" />
