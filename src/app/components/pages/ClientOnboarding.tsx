@@ -42,15 +42,33 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
 
   const totalSteps = 4;
 
-  const services = [
-    'Cloud Services',
-    'Digital Transformation',
-    'Data & Analytics',
-    'Cybersecurity',
-    'AI & Automation',
-    'Application Development',
-    'IT Consulting',
-    'Managed Services',
+  const serviceGroups = [
+    {
+      name: 'Core services for your website',
+      services: [
+        'Custom Software Development',
+        'AI & Agentic AI Solutions',
+        'Web Application Development',
+        'Digital Transformation & Modernization',
+        'Cloud & DevOps Engineering',
+        'Software Testing & Quality Engineering',
+        'IT Staffing & Dedicated Development Teams',
+        'Application Maintenance & Support',
+      ],
+    },
+    {
+      name: 'Additional specialized services',
+      services: [
+        'Data Engineering',
+        'Business Intelligence',
+        'UI/UX Design',
+        'Mobile Development',
+        'Cybersecurity',
+        'API Integration',
+        'E-commerce Development',
+        'Technical Consulting',
+      ],
+    },
   ];
 
   const handleInputChange = (field: string, value: string) => {
@@ -234,21 +252,28 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
             
             <div>
               <Label className="mb-3 block">Services Interested In *</Label>
-              <div className="grid md:grid-cols-2 gap-4">
-                {services.map((service) => (
-                  <div key={service} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={service}
-                      checked={formData.servicesInterested.includes(service)}
-                      onCheckedChange={() => handleServiceToggle(service)}
-                    />
-                    <label
-                      htmlFor={service}
-                      className="cursor-pointer select-none"
-                    >
-                      {service}
-                    </label>
-                  </div>
+              <div className="space-y-5">
+                {serviceGroups.map((group) => (
+                  <fieldset key={group.name}>
+                    <legend className="mb-3 font-medium text-gray-800">{group.name}</legend>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      {group.services.map((service) => (
+                        <div key={service} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={service}
+                            checked={formData.servicesInterested.includes(service)}
+                            onCheckedChange={() => handleServiceToggle(service)}
+                          />
+                          <label
+                            htmlFor={service}
+                            className="cursor-pointer select-none"
+                          >
+                            {service}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </fieldset>
                 ))}
               </div>
             </div>

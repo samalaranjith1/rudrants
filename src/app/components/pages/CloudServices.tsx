@@ -29,6 +29,11 @@ export function CloudServices({ onNavigate }: CloudServicesProps) {
       title: 'Cloud Optimization',
       description: 'Maximize ROI with continuous monitoring and optimization of cloud resources.',
     },
+    {
+      icon: Server,
+      title: 'DevOps & CI/CD',
+      description: 'Automate software delivery with CI/CD pipelines, Infrastructure as Code, container orchestration, and observability.',
+    },
   ];
 
   const cloudPlatforms = [
@@ -101,9 +106,9 @@ export function CloudServices({ onNavigate }: CloudServicesProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h1 className="mb-6">Cloud Services</h1>
+              <h1 className="mb-6">Cloud & DevOps Engineering</h1>
               <p className="text-blue-100 mb-8">
-                Transform your business with secure, scalable, and cost-effective cloud solutions. We help organizations leverage the full potential of cloud computing.
+                Build and operate secure, scalable cloud platforms with migration, containerization, CI/CD, infrastructure automation, and ongoing optimization.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
@@ -138,7 +143,7 @@ export function CloudServices({ onNavigate }: CloudServicesProps) {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="mb-4">Our Cloud Service Offerings</h2>
+            <h2 className="mb-4">Cloud & DevOps Offerings</h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
               Comprehensive cloud solutions tailored to your business needs
             </p>

@@ -283,7 +283,7 @@ export function ITStaffingPage({ onNavigate }: ITStaffingPageProps) {
               <div className="inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
                 <span className="flex items-center gap-2">
                   <Users className="h-4 w-4" />
-                  IT Staffing & Resource Augmentation
+                  IT Staffing & Dedicated Development Teams
                 </span>
               </div>
               <h1 className="mb-6">

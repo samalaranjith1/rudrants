@@ -211,14 +211,14 @@ export function WebsiteDevelopmentPage({ onNavigate }: WebsiteDevelopmentPagePro
               <div className="inline-block bg-blue-500/30 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
                 <span className="flex items-center gap-2">
                   <Code className="h-4 w-4" />
-                  Website Development Services
+                  Web Application Development
                 </span>
               </div>
               <h1 className="mb-6">
-                Build Stunning Websites That Drive Results
+                Build Web Applications That Drive Results
               </h1>
               <p className="text-blue-100 mb-8 text-lg">
-                Transform your online presence with custom websites designed to engage visitors, convert leads, and grow your business. From concept to launch, we deliver exceptional web experiences.
+                Build custom web applications that engage users, support business workflows, and grow with your needs. From concept to launch, we deliver reliable digital experiences.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
                 <Button
@@ -263,7 +263,7 @@ export function WebsiteDevelopmentPage({ onNavigate }: WebsiteDevelopmentPagePro
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="mb-4">Why Choose Our Website Development Services</h2>
+            <h2 className="mb-4">Why Choose Our Web Application Development Services</h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
               We combine cutting-edge technology with stunning design to create websites that perform
             </p>

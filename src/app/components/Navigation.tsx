@@ -39,14 +39,22 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
   };
 
   const services = [
-    { name: 'Cloud Services', page: 'cloud-services' },
-    { name: 'Digital Transformation', page: 'digital-transformation' },
-    { name: 'Data & Analytics', page: 'data-analytics' },
-    { name: 'Cybersecurity', page: 'cybersecurity' },
-    { name: 'AI & Automation', page: 'ai-automation' },
-    { name: 'Website Development', page: 'website-development' },
-    { name: 'Mobile App Development', page: 'mobile-app-development' },
-    { name: 'IT Staffing', page: 'it-staffing' },
+    { category: 'Core services for your website', name: 'Custom Software Development', page: 'custom-software' },
+    { category: 'Core services for your website', name: 'AI & Agentic AI Solutions', page: 'ai-automation' },
+    { category: 'Core services for your website', name: 'Web Application Development', page: 'website-development' },
+    { category: 'Core services for your website', name: 'Digital Transformation & Modernization', page: 'digital-transformation' },
+    { category: 'Core services for your website', name: 'Cloud & DevOps Engineering', page: 'cloud-services' },
+    { category: 'Core services for your website', name: 'Software Testing & Quality Engineering', page: 'qa-testing' },
+    { category: 'Core services for your website', name: 'IT Staffing & Dedicated Development Teams', page: 'it-staffing' },
+    { category: 'Core services for your website', name: 'Application Maintenance & Support', page: 'application-maintenance' },
+    { category: 'Additional specialized services', name: 'Data Engineering', page: 'data-analytics' },
+    { category: 'Additional specialized services', name: 'Business Intelligence', page: 'data-analytics' },
+    { category: 'Additional specialized services', name: 'UI/UX Design', page: 'website-development' },
+    { category: 'Additional specialized services', name: 'Mobile Development', page: 'mobile-app-development' },
+    { category: 'Additional specialized services', name: 'Cybersecurity', page: 'cybersecurity' },
+    { category: 'Additional specialized services', name: 'API Integration', page: 'custom-software' },
+    { category: 'Additional specialized services', name: 'E-commerce Development', page: 'website-development' },
+    { category: 'Additional specialized services', name: 'Technical Consulting', page: 'digital-transformation' },
   ];
 
   const industries = [
@@ -66,10 +74,13 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
         <div className="flex justify-between items-center h-16 md:h-20">
           {/* Logo */}
           <div
-            className="cursor-pointer flex items-center"
+            className="cursor-pointer flex items-center gap-2"
             onClick={() => handleNavigation('home')}
           >
             <BrandLogo compact />
+            <span className="text-lg font-semibold tracking-wide text-slate-900">
+              Rudrants
+            </span>
           </div>
 
           {/* Desktop Navigation */}
@@ -94,19 +105,26 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
                     Services
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2">
-                      {services.map((service) => (
-                        <li key={service.page}>
-                          <NavigationMenuLink asChild>
-                            <button
-                              onClick={() => handleNavigation(service.page)}
-                              className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground text-left w-full"
-                            >
-                              <div className="text-sm leading-none">
-                                {service.name}
-                              </div>
-                            </button>
-                          </NavigationMenuLink>
+                    <ul className="w-[500px] space-y-3 p-4">
+                      {['Core services for your website', 'Additional specialized services'].map((category) => (
+                        <li key={category}>
+                          <h3 className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            {category}
+                          </h3>
+                          <ul className="grid gap-1 md:grid-cols-2">
+                            {services.filter((service) => service.category === category).map((service) => (
+                              <li key={`${service.name}-${service.page}`}>
+                                <NavigationMenuLink asChild>
+                                  <button
+                                    onClick={() => handleNavigation(service.page)}
+                                    className="block w-full rounded-md p-3 text-left text-sm leading-tight outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
+                                  >
+                                    {service.name}
+                                  </button>
+                                </NavigationMenuLink>
+                              </li>
+                            ))}
+                          </ul>
                         </li>
                       ))}
                     </ul>
@@ -245,19 +263,26 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
                           transition={{ duration: 0.3 }}
                           className="space-y-1.5 pl-2 overflow-hidden"
                         >
-                          {services.map((service, index) => (
-                            <motion.button
-                              key={service.page}
-                              initial={{ opacity: 0, x: -20 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              exit={{ opacity: 0, x: -20 }}
-                              transition={{ delay: index * 0.05 }}
-                              whileTap={{ scale: 0.98 }}
-                              onClick={() => handleNavigation(service.page)}
-                              className="w-full text-left pl-6 pr-4 py-2.5 bg-white/50 backdrop-blur-sm hover:bg-white/70 rounded-lg transition-all text-sm border border-white/20 group"
-                            >
-                              <span className="text-gray-700 group-hover:text-blue-600 transition-colors">{service.name}</span>
-                            </motion.button>
+                          {['Core services for your website', 'Additional specialized services'].map((category) => (
+                            <div key={category} className="space-y-1.5">
+                              <p className="px-2 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                {category}
+                              </p>
+                              {services.filter((service) => service.category === category).map((service, index) => (
+                                <motion.button
+                                  key={`${service.name}-${service.page}`}
+                                  initial={{ opacity: 0, x: -20 }}
+                                  animate={{ opacity: 1, x: 0 }}
+                                  exit={{ opacity: 0, x: -20 }}
+                                  transition={{ delay: index * 0.05 }}
+                                  whileTap={{ scale: 0.98 }}
+                                  onClick={() => handleNavigation(service.page)}
+                                  className="w-full text-left pl-6 pr-4 py-2.5 bg-white/50 backdrop-blur-sm hover:bg-white/70 rounded-lg transition-all text-sm border border-white/20 group"
+                                >
+                                  <span className="text-gray-700 group-hover:text-blue-600 transition-colors">{service.name}</span>
+                                </motion.button>
+                              ))}
+                            </div>
                           ))}
                         </motion.div>
                       )}

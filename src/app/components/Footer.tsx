@@ -45,34 +45,10 @@ export function Footer({ onNavigate }: FooterProps) {
             <ul className="space-y-2">
               <li>
                 <button
-                  onClick={() => handleNavigation('cloud-services')}
+                  onClick={() => handleNavigation('custom-software')}
                   className="hover:text-blue-400 transition-colors"
                 >
-                  Cloud Services
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNavigation('digital-transformation')}
-                  className="hover:text-blue-400 transition-colors"
-                >
-                  Digital Transformation
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNavigation('data-analytics')}
-                  className="hover:text-blue-400 transition-colors"
-                >
-                  Data & Analytics
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleNavigation('cybersecurity')}
-                  className="hover:text-blue-400 transition-colors"
-                >
-                  Cybersecurity
+                  Custom Software Development
                 </button>
               </li>
               <li>
@@ -80,7 +56,31 @@ export function Footer({ onNavigate }: FooterProps) {
                   onClick={() => handleNavigation('ai-automation')}
                   className="hover:text-blue-400 transition-colors"
                 >
-                  AI & Automation
+                  AI & Agentic AI Solutions
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNavigation('website-development')}
+                  className="hover:text-blue-400 transition-colors"
+                >
+                  Web Application Development
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNavigation('cloud-services')}
+                  className="hover:text-blue-400 transition-colors"
+                >
+                  Cloud & DevOps Engineering
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNavigation('qa-testing')}
+                  className="hover:text-blue-400 transition-colors"
+                >
+                  Software Testing & Quality Engineering
                 </button>
               </li>
             </ul>

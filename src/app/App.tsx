@@ -114,6 +114,58 @@ export default function App() {
       case 'about':
         return <About onNavigate={handleNavigate} />;
       
+      case 'custom-software':
+        return (
+          <ServicePage
+            onNavigate={handleNavigate}
+            title="Custom Software Development"
+            description="Design and build software around your business workflows, from enterprise applications and SaaS products to CRM, ERP, and process management systems."
+            heroImage="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1080&q=80"
+            offerings={[
+              { title: 'Custom Web Applications', description: 'Build tailored web applications for your customers and teams.' },
+              { title: 'Enterprise Applications', description: 'Develop secure, scalable systems for complex business operations.' },
+              { title: 'SaaS Product Development', description: 'Take a software product from concept through launch and iteration.' },
+              { title: 'CRM & ERP Development', description: 'Create or extend systems that support your core business processes.' },
+              { title: 'Business Process Systems', description: 'Digitize workflows with purpose-built process management tools.' },
+              { title: 'API Development & Integration', description: 'Connect applications and services through reliable APIs.' },
+            ]}
+            benefits={[
+              'Software tailored to your business requirements',
+              'Scalable and maintainable architecture',
+              'Connected systems and automated workflows',
+              'Incremental delivery with room to evolve',
+            ]}
+            ctaTitle="Build Software for Your Business"
+            ctaDescription="Tell us what you need to build and we will help shape the right solution."
+          />
+        );
+
+      case 'application-maintenance':
+        return (
+          <ServicePage
+            onNavigate={handleNavigate}
+            title="Application Maintenance & Support"
+            description="Keep business applications reliable, secure, and current with production support, bug fixes, enhancements, security upgrades, and performance monitoring."
+            heroImage="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1080&q=80"
+            offerings={[
+              { title: 'Application Maintenance', description: 'Maintain and improve the health of business-critical applications.' },
+              { title: 'Production Support', description: 'Investigate incidents and help restore normal service quickly.' },
+              { title: 'Bug Fixes & Enhancements', description: 'Resolve defects and deliver prioritized product improvements.' },
+              { title: 'Security & Dependency Upgrades', description: 'Keep application dependencies and platforms up to date.' },
+              { title: 'Performance Monitoring', description: 'Track performance and address bottlenecks proactively.' },
+              { title: 'SLA-Based Support', description: 'Choose support coverage that fits your operational needs.' },
+            ]}
+            benefits={[
+              'Reliable day-to-day operations',
+              'Faster issue resolution',
+              'Reduced security and technical risk',
+              'Ongoing improvements without rebuilding',
+            ]}
+            ctaTitle="Keep Your Applications Running"
+            ctaDescription="Partner with a team for dependable application support and continuous improvement."
+          />
+        );
+
       case 'cloud-services':
         return <CloudServices onNavigate={handleNavigate} />;
       
@@ -121,8 +173,8 @@ export default function App() {
         return (
           <ServicePage
             onNavigate={handleNavigate}
-            title="Digital Transformation"
-            description="Navigate your digital transformation journey with confidence. We help organizations reimagine their business models, processes, and customer experiences through innovative digital solutions."
+            title="Digital Transformation & Modernization"
+            description="Modernize legacy applications, architecture, and business processes through cloud-native development, API modernization, and practical technology strategy."
             heroImage="https://images.unsplash.com/photo-1644325349124-d1756b79dd42?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkaWdpdGFsJTIwdHJhbnNmb3JtYXRpb258ZW58MXx8fHwxNzYxOTczMTM1fDA&ixlib=rb-4.1.0&q=80&w=1080"
             offerings={[
               {
@@ -167,33 +219,33 @@ export default function App() {
         return (
           <ServicePage
             onNavigate={handleNavigate}
-            title="Data & Analytics"
-            description="Turn data into actionable insights. Our advanced analytics solutions help you make informed decisions, predict trends, and gain a competitive edge in your industry."
+            title="Data Engineering & Business Intelligence"
+            description="Build dependable data pipelines and turn trusted data into clear dashboards, reports, and actionable business insights."
             heroImage="https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkYXRhJTIwYW5hbHl0aWNzJTIwZGFzaGJvYXJkfGVufDF8fHx8MTc2MTk1NzAyNnww&ixlib=rb-4.1.0&q=80&w=1080"
             offerings={[
               {
-                title: 'Business Intelligence',
-                description: 'Interactive dashboards and reports for real-time business insights.',
+                title: 'ETL & Data Pipelines',
+                description: 'Build reliable pipelines to transform and move data from business systems.',
               },
               {
-                title: 'Predictive Analytics',
-                description: 'Forecast trends and outcomes with machine learning models.',
+                title: 'Data Integration',
+                description: 'Connect data across applications, platforms, and operational sources.',
               },
               {
                 title: 'Data Warehousing',
-                description: 'Build scalable data warehouses for centralized analytics.',
+                description: 'Create scalable warehouse and lakehouse foundations for analytics.',
               },
               {
-                title: 'Big Data Solutions',
-                description: 'Process and analyze massive datasets for meaningful insights.',
+                title: 'Analytics Dashboards',
+                description: 'Deliver interactive dashboards and reports for business teams.',
               },
               {
-                title: 'Data Governance',
-                description: 'Ensure data quality, security, and compliance.',
+                title: 'Business Intelligence',
+                description: 'Define KPIs and provide consistent, decision-ready reporting.',
               },
               {
-                title: 'Advanced Visualization',
-                description: 'Create compelling visual stories from complex data.',
+                title: 'Data Quality & Governance',
+                description: 'Improve data quality, lineage, and governance across the organization.',
               },
             ]}
             benefits={[
@@ -204,8 +256,8 @@ export default function App() {
               'Real-time visibility into business performance',
               'Compliance with data privacy regulations',
             ]}
-            ctaTitle="Unlock the Power of Your Data"
-            ctaDescription="Transform raw data into strategic insights that drive business growth"
+            ctaTitle="Build a Stronger Data Foundation"
+            ctaDescription="Connect trusted data to the dashboards and decisions your teams rely on."
           />
         );
       
@@ -259,34 +311,16 @@ export default function App() {
         return (
           <ServicePage
             onNavigate={handleNavigate}
-            title="AI & Automation"
-            description="Harness the power of artificial intelligence and automation to transform your business operations, enhance decision-making, and create innovative customer experiences."
+            title="AI & Agentic AI Solutions"
+            description="Build practical AI assistants and agentic workflows with large language models, retrieval-augmented generation, and integrations into your existing tools."
             heroImage="https://images.unsplash.com/photo-1599580546605-a86af98dbdb0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBvZmZpY2UlMjB0ZWNobm9sb2d5fGVufDF8fHx8MTc2MTk1MTExOXww&ixlib=rb-4.1.0&q=80&w=1080"
             offerings={[
-              {
-                title: 'Machine Learning',
-                description: 'Build custom ML models for predictions, classifications, and recommendations.',
-              },
-              {
-                title: 'Natural Language Processing',
-                description: 'Extract insights from text and enable conversational AI.',
-              },
-              {
-                title: 'Robotic Process Automation',
-                description: 'Automate repetitive tasks and streamline workflows.',
-              },
-              {
-                title: 'Computer Vision',
-                description: 'Enable visual recognition and analysis capabilities.',
-              },
-              {
-                title: 'AI Strategy',
-                description: 'Develop AI roadmaps aligned with business objectives.',
-              },
-              {
-                title: 'Intelligent Chatbots',
-                description: 'Deploy AI-powered virtual assistants for customer service.',
-              },
+              { title: 'AI Agent Development', description: 'Build task-oriented agents that use tools to support business workflows.' },
+              { title: 'Multi-Agent Systems', description: 'Coordinate specialized agents for complex multi-step tasks.' },
+              { title: 'Retrieval-Augmented Generation', description: 'Ground AI responses in approved enterprise knowledge.' },
+              { title: 'Enterprise AI Assistants', description: 'Create assistants that help employees find information and complete work.' },
+              { title: 'MCP & Tool Integrations', description: 'Connect AI experiences with services, APIs, and internal tools.' },
+              { title: 'LLM Integration & Customization', description: 'Integrate and tailor language models to product and business needs.' },
             ]}
             benefits={[
               'Reduce operational costs by 40-60% through automation',
@@ -296,7 +330,7 @@ export default function App() {
               'Enhance customer experiences with AI-powered personalization',
               'Gain competitive advantage through AI innovation',
             ]}
-            ctaTitle="Transform with AI & Automation"
+            ctaTitle="Build with AI & Agentic Systems"
             ctaDescription="Discover how AI can revolutionize your business operations and strategy"
           />
         );
@@ -406,8 +440,8 @@ export default function App() {
         return (
           <ServicePage
             onNavigate={handleNavigate}
-            title="QA & Testing Services"
-            description="Ensure flawless software quality with comprehensive testing services. Our expert QA team uses industry-leading tools and methodologies to deliver bug-free applications."
+            title="Software Testing & Quality Engineering"
+            description="Improve software quality with manual, automated, API, end-to-end, and performance testing across your development lifecycle."
             heroImage="https://images.unsplash.com/photo-1516321497487-e288fb19713f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzb2Z0d2FyZSUyMHRlc3Rpbmd8ZW58MXx8fHwxNzYxOTkxNzYxfDA&ixlib=rb-4.1.0&q=80&w=1080"
             offerings={[
               {
@@ -491,52 +525,6 @@ export default function App() {
             ]}
             ctaTitle="Transform Your Business Operations"
             ctaDescription="Implement enterprise systems that drive efficiency and growth"
-          />
-        );
-      
-      case 'blockchain':
-        return (
-          <ServicePage
-            onNavigate={handleNavigate}
-            title="Blockchain Development"
-            description="Build secure, transparent, and decentralized applications with blockchain technology. From smart contracts to DeFi platforms, we deliver cutting-edge blockchain solutions."
-            heroImage="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxibG9ja2NoYWluJTIwdGVjaG5vbG9neXxlbnwxfHx8fDE3NjE5OTE3NjF8MA&ixlib=rb-4.1.0&q=80&w=1080"
-            offerings={[
-              {
-                title: 'Smart Contracts',
-                description: 'Develop and audit Ethereum, Solidity smart contracts.',
-              },
-              {
-                title: 'DApp Development',
-                description: 'Build decentralized applications on various blockchains.',
-              },
-              {
-                title: 'NFT Platforms',
-                description: 'Create NFT marketplaces and minting platforms.',
-              },
-              {
-                title: 'DeFi Solutions',
-                description: 'Decentralized finance platforms and protocols.',
-              },
-              {
-                title: 'Private Blockchain',
-                description: 'Enterprise blockchain solutions with Hyperledger.',
-              },
-              {
-                title: 'Tokenization',
-                description: 'Create and manage digital tokens and cryptocurrencies.',
-              },
-            ]}
-            benefits={[
-              'Enhanced security through decentralization',
-              'Transparent and immutable record-keeping',
-              'Reduced transaction costs and intermediaries',
-              'Increased trust and accountability',
-              'Global accessibility 24/7',
-              'Smart contract automation',
-            ]}
-            ctaTitle="Innovate with Blockchain"
-            ctaDescription="Build the future with secure, decentralized technology"
           />
         );
       
@@ -629,10 +617,6 @@ export default function App() {
               {
                 title: 'RegTech Solutions',
                 description: 'Automated compliance monitoring and reporting tools.',
-              },
-              {
-                title: 'Blockchain',
-                description: 'Secure, transparent transaction systems using distributed ledger technology.',
               },
               {
                 title: 'Wealth Management',

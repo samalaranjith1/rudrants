@@ -250,7 +250,7 @@ export function MobileAppDevelopmentPage({ onNavigate }: MobileAppDevelopmentPag
               <div className="inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
                 <span className="flex items-center gap-2">
                   <Smartphone className="h-4 w-4" />
-                  Mobile App Development
+                  Mobile Development
                 </span>
               </div>
               <h1 className="mb-6">

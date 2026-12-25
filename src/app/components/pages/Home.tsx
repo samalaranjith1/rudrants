@@ -18,69 +18,6 @@ export function Home({ onNavigate }: HomeProps) {
     { label: 'Industry Awards', value: '50+', icon: Award },
   ];
 
-  const services = [
-    {
-      title: 'Cloud Services',
-      description: 'Accelerate innovation with scalable cloud infrastructure and migration services.',
-      page: 'cloud-services',
-    },
-    {
-      title: 'Digital Transformation',
-      description: 'Transform your business with cutting-edge digital solutions and strategies.',
-      page: 'digital-transformation',
-    },
-    {
-      title: 'Data & Analytics',
-      description: 'Unlock insights with advanced data analytics and business intelligence.',
-      page: 'data-analytics',
-    },
-    {
-      title: 'Cybersecurity',
-      description: 'Protect your business with comprehensive security solutions.',
-      page: 'cybersecurity',
-    },
-    {
-      title: 'Website Development',
-      description: 'Build modern, responsive websites tailored to your business needs.',
-      page: 'website-development',
-    },
-    {
-      title: 'Mobile App Development',
-      description: 'Create native and cross-platform mobile applications.',
-      page: 'mobile-app-development',
-    },
-    {
-      title: 'IT Staffing & Hiring',
-      description: 'Access top tech talent with our resource augmentation services.',
-      page: 'it-staffing',
-    },
-    {
-      title: 'Background Verification',
-      description: 'Comprehensive background checks and employee verification services.',
-      page: 'background-verification',
-    },
-    {
-      title: 'DevOps & CI/CD',
-      description: 'Streamline development with DevOps practices and automation.',
-      page: 'devops-services',
-    },
-    {
-      title: 'QA & Testing',
-      description: 'Ensure quality with comprehensive testing and QA services.',
-      page: 'qa-testing',
-    },
-    {
-      title: 'ERP/CRM Solutions',
-      description: 'Implement and customize enterprise resource planning systems.',
-      page: 'erp-crm',
-    },
-    {
-      title: 'Blockchain Development',
-      description: 'Build secure, decentralized applications and smart contracts.',
-      page: 'blockchain',
-    },
-  ];
-
   const industries = [
     {
       name: 'Healthcare',
