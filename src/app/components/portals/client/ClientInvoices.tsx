@@ -3,6 +3,7 @@ import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { notifyDemoAction } from '../portalDemo';
 
 interface ClientInvoicesProps {
   onNavigate: (page: string) => void;
@@ -190,16 +191,16 @@ export function ClientInvoices({ onNavigate }: ClientInvoicesProps) {
                       )}
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Invoice preview')}>
                         <Eye className="h-4 w-4 mr-2" />
                         View
                       </Button>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Invoice download')}>
                         <Download className="h-4 w-4 mr-2" />
                         Download
                       </Button>
                       {invoice.status !== 'Paid' && (
-                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Online payment')}>
                           Pay Now
                         </Button>
                       )}
@@ -221,7 +222,7 @@ export function ClientInvoices({ onNavigate }: ClientInvoicesProps) {
                     </div>
                     <div className="text-right">
                       <p>${invoice.amount.toLocaleString()}</p>
-                      <Button size="sm" className="mt-2 bg-blue-600 hover:bg-blue-700">
+                      <Button size="sm" className="mt-2 bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Online payment')}>
                         Pay Now
                       </Button>
                     </div>
@@ -264,7 +265,7 @@ export function ClientInvoices({ onNavigate }: ClientInvoicesProps) {
                     </div>
                     <div className="text-right">
                       <p className="text-red-600">${invoice.amount.toLocaleString()}</p>
-                      <Button size="sm" className="mt-2 bg-red-600 hover:bg-red-700">
+                      <Button size="sm" className="mt-2 bg-red-600 hover:bg-red-700" onClick={() => notifyDemoAction('Online payment')}>
                         Pay Now
                       </Button>
                     </div>

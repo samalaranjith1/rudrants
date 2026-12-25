@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft, Mail, Phone, MapPin, Briefcase, Calendar, Edit, Upload } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
@@ -7,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { Label } from '../../ui/label';
 import { Input } from '../../ui/input';
 import { Badge } from '../../ui/badge';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeProfileProps {
   onNavigate: (page: string) => void;
@@ -29,12 +31,12 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
     workMode: 'Hybrid',
   };
 
-  const emergency = {
+  const [emergency, setEmergency] = useState({
     name: 'Jane Doe',
     relationship: 'Spouse',
     phone: '+1 (555) 987-6543',
     email: 'jane.doe@email.com',
-  };
+  });
 
   const documents = [
     { id: 1, name: 'Offer Letter', type: 'PDF', size: '245 KB', uploadedOn: '2020-06-01' },
@@ -56,7 +58,7 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                 Back to Dashboard
               </Button>
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700">
+            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Profile editing')}>
               <Edit className="h-4 w-4 mr-2" />
               Edit Profile
             </Button>
@@ -186,24 +188,24 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                   <CardContent>
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <Label>Contact Name</Label>
-                        <Input value={emergency.name} className="mt-1" />
+                        <Label htmlFor="emergency-name">Contact Name</Label>
+                        <Input id="emergency-name" value={emergency.name} onChange={(event) => setEmergency((current) => ({ ...current, name: event.target.value }))} className="mt-1" />
                       </div>
                       <div>
-                        <Label>Relationship</Label>
-                        <Input value={emergency.relationship} className="mt-1" />
+                        <Label htmlFor="emergency-relationship">Relationship</Label>
+                        <Input id="emergency-relationship" value={emergency.relationship} onChange={(event) => setEmergency((current) => ({ ...current, relationship: event.target.value }))} className="mt-1" />
                       </div>
                       <div>
-                        <Label>Phone Number</Label>
-                        <Input value={emergency.phone} className="mt-1" />
+                        <Label htmlFor="emergency-phone">Phone Number</Label>
+                        <Input id="emergency-phone" value={emergency.phone} onChange={(event) => setEmergency((current) => ({ ...current, phone: event.target.value }))} className="mt-1" />
                       </div>
                       <div>
-                        <Label>Email Address</Label>
-                        <Input value={emergency.email} className="mt-1" />
+                        <Label htmlFor="emergency-email">Email Address</Label>
+                        <Input id="emergency-email" value={emergency.email} onChange={(event) => setEmergency((current) => ({ ...current, email: event.target.value }))} className="mt-1" />
                       </div>
                     </div>
                     <div className="mt-6">
-                      <Button className="bg-blue-600 hover:bg-blue-700">
+                      <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Emergency contact update')}>
                         Update Emergency Contact
                       </Button>
                     </div>
@@ -216,7 +218,7 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle>My Documents</CardTitle>
-                      <Button className="bg-blue-600 hover:bg-blue-700">
+                      <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Document upload')}>
                         <Upload className="h-4 w-4 mr-2" />
                         Upload Document
                       </Button>
@@ -244,7 +246,7 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                               <td className="py-3 px-4">{doc.size}</td>
                               <td className="py-3 px-4">{new Date(doc.uploadedOn).toLocaleDateString()}</td>
                               <td className="py-3 px-4 text-center">
-                                <Button variant="ghost" size="sm">View</Button>
+                                <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Employee document preview')}>View</Button>
                               </td>
                             </tr>
                           ))}

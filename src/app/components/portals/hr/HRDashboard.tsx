@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { Input } from '../../ui/input';
+import { notifyDemoAction } from '../portalDemo';
 
 interface HRDashboardProps {
   onNavigate: (page: string) => void;
@@ -14,6 +15,7 @@ interface HRDashboardProps {
 
 export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [applicantSearchQuery, setApplicantSearchQuery] = useState('');
 
   const stats = [
     { label: 'Total Employees', value: '487', icon: Users, color: 'teal' as const, change: '+12' },
@@ -147,6 +149,13 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
     { action: 'New job posting', details: 'Senior Product Manager', time: '1 day ago' },
   ];
 
+  const filteredEmployees = employees.filter((employee) =>
+    `${employee.name} ${employee.id} ${employee.department}`.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+  );
+  const filteredJobSeekers = jobSeekers.filter((seeker) =>
+    `${seeker.name} ${seeker.appliedFor} ${seeker.status}`.toLowerCase().includes(applicantSearchQuery.trim().toLowerCase()),
+  );
+
   const handleLogout = () => {
     onLogout();
     onNavigate('home');
@@ -171,6 +180,8 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Notifications"
+                onClick={() => notifyDemoAction('Notifications')}
                 className="text-white hover:bg-white/10 relative"
               >
                 <Bell className="h-5 w-5" />
@@ -206,11 +217,11 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                 <p className="text-gray-600">Manage employees, recruitment, and workforce operations</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg">
+                <Button className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg" onClick={() => notifyDemoAction('Employee creation')}>
                   <UserPlus className="h-4 w-4 mr-2" />
                   Add Employee
                 </Button>
-                <Button variant="outline" className="border-teal-300">
+                <Button variant="outline" className="border-teal-300" onClick={() => notifyDemoAction('HR report export')}>
                   <Download className="h-4 w-4 mr-2" />
                   Export Report
                 </Button>
@@ -262,14 +273,14 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                     className="pl-10 bg-white/50 border-gray-200"
                   />
                 </div>
-                <Button variant="outline" className="border-teal-300">
+                <Button variant="outline" className="border-teal-300" onClick={() => notifyDemoAction('Employee filters')}>
                   <Filter className="h-4 w-4 mr-2" />
                   Filter
                 </Button>
               </div>
 
               <div className="space-y-4">
-                {employees.map((employee, index) => (
+                {filteredEmployees.map((employee, index) => (
                   <GlassyCard key={index} gradient="blue" delay={index * 0.1} className="p-5">
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                       <div className="flex items-start gap-4 flex-1">
@@ -307,11 +318,11 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="border-teal-300">
+                        <Button size="sm" variant="outline" className="border-teal-300" onClick={() => notifyDemoAction('Employee profile view')}>
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
-                        <Button size="sm" className="bg-gradient-to-r from-teal-600 to-cyan-600">
+                        <Button size="sm" className="bg-gradient-to-r from-teal-600 to-cyan-600" onClick={() => notifyDemoAction('Employee profile')}>
                           <FileText className="h-4 w-4 mr-1" />
                           Profile
                         </Button>
@@ -319,6 +330,11 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                     </div>
                   </GlassyCard>
                 ))}
+                {filteredEmployees.length === 0 && (
+                  <p className="rounded-lg border border-dashed border-teal-300 p-6 text-center text-gray-600">
+                    No sample employees match this search.
+                  </p>
+                )}
               </div>
             </GlassyCard>
           </TabsContent>
@@ -331,17 +347,20 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <Input
                     placeholder="Search applicants by name, position, or status"
+                    value={applicantSearchQuery}
+                    onChange={(event) => setApplicantSearchQuery(event.target.value)}
+                    aria-label="Search applicants"
                     className="pl-10 bg-white/50 border-gray-200"
                   />
                 </div>
-                <Button variant="outline" className="border-orange-300">
+                <Button variant="outline" className="border-orange-300" onClick={() => notifyDemoAction('Applicant filters')}>
                   <Filter className="h-4 w-4 mr-2" />
                   Filter
                 </Button>
               </div>
 
               <div className="space-y-4">
-                {jobSeekers.map((seeker, index) => (
+                {filteredJobSeekers.map((seeker, index) => (
                   <GlassyCard key={index} gradient="orange" delay={index * 0.1} className="p-5">
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                       <div className="flex items-start gap-4 flex-1">
@@ -379,11 +398,11 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="border-orange-300">
+                        <Button size="sm" variant="outline" className="border-orange-300" onClick={() => notifyDemoAction('Resume download')}>
                           <Download className="h-4 w-4 mr-1" />
                           Resume
                         </Button>
-                        <Button size="sm" className="bg-gradient-to-r from-orange-600 to-red-600">
+                        <Button size="sm" className="bg-gradient-to-r from-orange-600 to-red-600" onClick={() => notifyDemoAction('Interview scheduling')}>
                           <Calendar className="h-4 w-4 mr-1" />
                           Schedule
                         </Button>
@@ -391,6 +410,11 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                     </div>
                   </GlassyCard>
                 ))}
+                {filteredJobSeekers.length === 0 && (
+                  <p className="rounded-lg border border-dashed border-orange-300 p-6 text-center text-gray-600">
+                    No sample applicants match this search.
+                  </p>
+                )}
               </div>
             </GlassyCard>
           </TabsContent>
@@ -437,11 +461,11 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="border-blue-300">
+                        <Button size="sm" variant="outline" className="border-blue-300" onClick={() => notifyDemoAction('Client profile view')}>
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
-                        <Button size="sm" className="bg-gradient-to-r from-blue-600 to-cyan-600">
+                        <Button size="sm" className="bg-gradient-to-r from-blue-600 to-cyan-600" onClick={() => notifyDemoAction('Client contact')}>
                           <Mail className="h-4 w-4 mr-1" />
                           Contact
                         </Button>
@@ -495,11 +519,11 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="border-purple-300">
+                        <Button size="sm" variant="outline" className="border-purple-300" onClick={() => notifyDemoAction('Investor profile view')}>
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
-                        <Button size="sm" className="bg-gradient-to-r from-purple-600 to-indigo-600">
+                        <Button size="sm" className="bg-gradient-to-r from-purple-600 to-indigo-600" onClick={() => notifyDemoAction('Investor report view')}>
                           <FileText className="h-4 w-4 mr-1" />
                           Reports
                         </Button>

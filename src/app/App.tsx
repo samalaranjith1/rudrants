@@ -198,6 +198,14 @@ function AppContent() {
       return <EmployeePortalLogin onNavigate={handleNavigate} onLogin={handleEmployeeLogin} />;
     }
 
+    if (currentPage.startsWith('admin-') && !isEmployeeLoggedIn) {
+      return <EmployeePortalLogin onNavigate={handleNavigate} onLogin={handleEmployeeLogin} />;
+    }
+
+    if (currentPage.startsWith('admin-') && employeeRole !== 'admin') {
+      return <EmployeeDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} userRole={employeeRole} />;
+    }
+
     if (
       currentPage.startsWith('client-portal-') &&
       currentPage !== 'client-portal-login' &&
@@ -1000,6 +1008,22 @@ function AppContent() {
       
       case 'employee-approvals':
         return <PlaceholderPage onNavigate={handleNavigate} userRole={employeeRole} currentPage="employee-approvals" title="Approvals" description="Review and approve team requests" />;
+
+      case 'admin-employees':
+      case 'admin-recruitment':
+      case 'admin-attendance':
+      case 'admin-payroll':
+      case 'admin-performance':
+      case 'admin-reports':
+        return (
+          <PlaceholderPage
+            onNavigate={handleNavigate}
+            userRole={employeeRole}
+            currentPage={currentPage}
+            title={`Admin ${currentPage.replace(/^admin-/, '').replace(/-/g, ' ')}`}
+            description="This administration workspace is a demo placeholder. It does not read or change employee records."
+          />
+        );
       
       // Client Portal Routes
       case 'client-portal-login':
@@ -1068,7 +1092,7 @@ function AppContent() {
       {!isPortalPage && <Navigation currentPage={currentPage} onNavigate={handleNavigate} />}
       {isPortalPage && (
         <div className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900" role="status">
-          Demo portal: sign-in and data are simulated. Do not enter real credentials or rely on this as a secure account.
+          Portal demo: sign-in, records, and workflows are simulated. Changes are not sent or saved. Do not enter real credentials.
         </div>
       )}
       <main className={!isPortalPage ? 'pt-16 md:pt-20' : ''}>{renderPage()}</main>

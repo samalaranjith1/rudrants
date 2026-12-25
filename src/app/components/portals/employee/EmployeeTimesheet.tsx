@@ -11,6 +11,7 @@ import { toast } from 'sonner@2.0.3';
 import { EmployeeSidebar } from './EmployeeSidebar';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeTimesheetProps {
   onNavigate: (page: string) => void;
@@ -47,19 +48,39 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
       return;
     }
 
-    setEntries([
-      ...entries,
+    const hours = Number(newEntry.hours);
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 24) {
+      toast.error('Hours must be a number greater than 0 and no more than 24');
+      return;
+    }
+
+    const date = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
+    setEntries((current) => [
+      ...current,
       {
-        id: entries.length + 1,
+        id: Math.max(0, ...current.map((entry) => entry.id)) + 1,
         ...newEntry,
-        hours: parseFloat(newEntry.hours),
-        date: selectedDate.toISOString().split('T')[0],
+        hours,
+        date,
         status: 'Pending',
       },
     ]);
 
     setNewEntry({ project: '', task: '', hours: '' });
-    toast.success('Time entry added successfully');
+    toast.info('Demo only: entry added to this page session. It was not submitted or saved.');
+  };
+
+  const handleSubmitTimesheet = () => {
+    const pendingCount = entries.filter((entry) => entry.status === 'Pending').length;
+    if (pendingCount === 0) {
+      toast.info('There are no pending entries to submit.');
+      return;
+    }
+
+    setEntries((current) => current.map((entry) => (
+      entry.status === 'Pending' ? { ...entry, status: 'Submitted (Demo)' } : entry
+    )));
+    toast.info(`Demo only: ${pendingCount} entries marked submitted in this page session. Nothing was sent or saved.`);
   };
 
   const totalHours = entries.reduce((sum, e) => sum + e.hours, 0);
@@ -79,15 +100,15 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
               </Button>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Timesheet export')}>
                 <Download className="h-4 w-4 mr-2" />
                 Export
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Timesheet import')}>
                 <Upload className="h-4 w-4 mr-2" />
                 Import
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" size="sm">
+              <Button className="bg-blue-600 hover:bg-blue-700" size="sm" onClick={handleSubmitTimesheet}>
                 <Save className="h-4 w-4 mr-2" />
                 Submit Timesheet
               </Button>
@@ -280,6 +301,8 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
                           <Label>Hours</Label>
                           <Input
                             type="number"
+                            min="0.25"
+                            max="24"
                             step="0.5"
                             value={newEntry.hours}
                             onChange={(e) => setNewEntry({ ...newEntry, hours: e.target.value })}

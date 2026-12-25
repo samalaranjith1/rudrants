@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft, Search, Mail, Phone, Building2 } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
@@ -5,6 +6,7 @@ import { Avatar, AvatarFallback } from '../../ui/avatar';
 import { Input } from '../../ui/input';
 import { Badge } from '../../ui/badge';
 import { EmployeeSidebar } from './EmployeeSidebar';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeDirectoryProps {
   onNavigate: (page: string) => void;
@@ -12,6 +14,7 @@ interface EmployeeDirectoryProps {
 }
 
 export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: EmployeeDirectoryProps) {
+  const [searchQuery, setSearchQuery] = useState('');
   const employees = [
     {
       id: 1,
@@ -68,6 +71,11 @@ export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: Employe
       location: 'Seattle',
     },
   ];
+  const filteredEmployees = employees.filter((employee) =>
+    `${employee.name} ${employee.designation} ${employee.department} ${employee.location}`
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase()),
+  );
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -87,6 +95,9 @@ export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: Employe
                 <Input
                   type="search"
                   placeholder="Search employees..."
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  aria-label="Search employees by name, role, department, or location"
                   className="pl-10"
                 />
               </div>
@@ -102,7 +113,7 @@ export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: Employe
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {employees.map((employee) => {
+              {filteredEmployees.map((employee) => {
                 const initials = employee.name
                   .split(' ')
                   .map((n) => n[0])
@@ -138,11 +149,11 @@ export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: Employe
                       </div>
 
                       <div className="flex gap-2 mt-4">
-                        <Button variant="outline" size="sm" className="flex-1">
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => notifyDemoAction('Employee email')}>
                           <Mail className="h-4 w-4 mr-1" />
                           Email
                         </Button>
-                        <Button variant="outline" size="sm" className="flex-1">
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => notifyDemoAction('Employee profile')}>
                           View Profile
                         </Button>
                       </div>
@@ -151,6 +162,11 @@ export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: Employe
                 );
               })}
             </div>
+            {filteredEmployees.length === 0 && (
+              <p className="mt-6 rounded-lg border border-dashed p-6 text-center text-gray-600">
+                No sample employees match this search.
+              </p>
+            )}
           </div>
         </div>
       </div>

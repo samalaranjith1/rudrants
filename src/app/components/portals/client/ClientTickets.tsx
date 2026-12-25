@@ -7,7 +7,7 @@ import { Input } from '../../ui/input';
 import { Label } from '../../ui/label';
 import { Textarea } from '../../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../../ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../../ui/dialog';
 import { toast } from 'sonner@2.0.3';
 
 interface ClientTicketsProps {
@@ -23,7 +23,7 @@ export function ClientTickets({ onNavigate }: ClientTicketsProps) {
     description: '',
   });
 
-  const tickets = [
+  const [tickets, setTickets] = useState([
     {
       id: 'TKT-456',
       subject: 'API Integration Issue',
@@ -68,15 +68,44 @@ export function ClientTickets({ onNavigate }: ClientTicketsProps) {
       assignedTo: 'Emily Rodriguez',
       messages: 12,
     },
-  ];
+  ]);
 
   const handleCreateTicket = () => {
-    if (!newTicket.subject || !newTicket.priority || !newTicket.category || !newTicket.description) {
+    if (!newTicket.subject.trim() || !newTicket.priority || !newTicket.category || !newTicket.description.trim()) {
       toast.error('Please fill in all fields');
       return;
     }
 
-    toast.success('Support ticket created successfully! Our team will respond within 24 hours.');
+    const categoryLabels: Record<string, string> = {
+      technical: 'Technical Issue',
+      bug: 'Bug Report',
+      feature: 'Feature Request',
+      access: 'Access Request',
+      billing: 'Billing',
+      other: 'Other',
+    };
+    const priorityLabels: Record<string, string> = {
+      low: 'Low',
+      medium: 'Medium',
+      high: 'High',
+      critical: 'Critical',
+    };
+    const createdDate = new Date().toISOString().slice(0, 10);
+    setTickets((current) => [
+      {
+        id: `TKT-${459 + current.length - 4}`,
+        subject: newTicket.subject.trim(),
+        category: categoryLabels[newTicket.category],
+        priority: priorityLabels[newTicket.priority],
+        status: 'Open',
+        createdDate,
+        lastUpdate: createdDate,
+        assignedTo: 'Unassigned',
+        messages: 1,
+      },
+      ...current,
+    ]);
+    toast.info('Demo only: ticket added to this page session. It was not sent or saved.');
     setNewTicket({ subject: '', priority: '', category: '', description: '' });
     setIsDialogOpen(false);
   };
@@ -127,11 +156,15 @@ export function ClientTickets({ onNavigate }: ClientTicketsProps) {
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>Create Support Ticket</DialogTitle>
+                  <DialogDescription>
+                    Demo only: this ticket stays in this page session and will not reach support.
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label>Subject *</Label>
+                    <Label htmlFor="client-ticket-subject">Subject *</Label>
                     <Input
+                      id="client-ticket-subject"
                       value={newTicket.subject}
                       onChange={(e) => setNewTicket({ ...newTicket, subject: e.target.value })}
                       placeholder="Brief description of the issue"
@@ -141,9 +174,9 @@ export function ClientTickets({ onNavigate }: ClientTicketsProps) {
 
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <Label>Priority *</Label>
+                      <Label htmlFor="client-ticket-priority">Priority *</Label>
                       <Select value={newTicket.priority} onValueChange={(value) => setNewTicket({ ...newTicket, priority: value })}>
-                        <SelectTrigger className="mt-1">
+                        <SelectTrigger id="client-ticket-priority" className="mt-1">
                           <SelectValue placeholder="Select priority" />
                         </SelectTrigger>
                         <SelectContent>
@@ -156,9 +189,9 @@ export function ClientTickets({ onNavigate }: ClientTicketsProps) {
                     </div>
 
                     <div>
-                      <Label>Category *</Label>
+                      <Label htmlFor="client-ticket-category">Category *</Label>
                       <Select value={newTicket.category} onValueChange={(value) => setNewTicket({ ...newTicket, category: value })}>
-                        <SelectTrigger className="mt-1">
+                        <SelectTrigger id="client-ticket-category" className="mt-1">
                           <SelectValue placeholder="Select category" />
                         </SelectTrigger>
                         <SelectContent>
@@ -174,8 +207,9 @@ export function ClientTickets({ onNavigate }: ClientTicketsProps) {
                   </div>
 
                   <div>
-                    <Label>Description *</Label>
+                    <Label htmlFor="client-ticket-description">Description *</Label>
                     <Textarea
+                      id="client-ticket-description"
                       value={newTicket.description}
                       onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })}
                       placeholder="Provide detailed information about your request"
@@ -184,10 +218,10 @@ export function ClientTickets({ onNavigate }: ClientTicketsProps) {
                   </div>
 
                   <div className="flex justify-end gap-3">
-                    <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                       Cancel
                     </Button>
-                    <Button onClick={handleCreateTicket} className="bg-blue-600 hover:bg-blue-700">
+                    <Button type="button" onClick={handleCreateTicket} className="bg-blue-600 hover:bg-blue-700">
                       Create Ticket
                     </Button>
                   </div>

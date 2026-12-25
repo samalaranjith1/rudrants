@@ -11,6 +11,7 @@ import { Badge } from '../../ui/badge';
 import { toast } from 'sonner@2.0.3';
 import { EmployeeSidebar } from './EmployeeSidebar';
 import { Progress } from '../../ui/progress';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeLeaveProps {
   onNavigate: (page: string) => void;
@@ -23,12 +24,12 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
   const [leaveType, setLeaveType] = useState('');
   const [reason, setReason] = useState('');
 
-  const leaveRequests = [
+  const [leaveRequests, setLeaveRequests] = useState([
     { id: 1, type: 'Vacation', startDate: '2025-12-20', endDate: '2025-12-27', days: 5, status: 'Pending', appliedOn: '2025-12-01' },
     { id: 2, type: 'Sick Leave', startDate: '2025-11-10', endDate: '2025-11-11', days: 2, status: 'Approved', appliedOn: '2025-11-05' },
     { id: 3, type: 'Personal', startDate: '2025-10-15', endDate: '2025-10-15', days: 1, status: 'Approved', appliedOn: '2025-10-10' },
     { id: 4, type: 'Casual Leave', startDate: '2025-09-22', endDate: '2025-09-23', days: 2, status: 'Approved', appliedOn: '2025-09-18' },
-  ];
+  ]);
 
   const leaveBalance = [
     { type: 'Vacation Leave', available: 12, used: 8, total: 20, color: 'bg-blue-500' },
@@ -43,7 +44,41 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
       return;
     }
 
-    toast.success('Leave request submitted successfully');
+    if (endDate < startDate) {
+      toast.error('End date must be on or after the start date');
+      return;
+    }
+
+    const dateToUtc = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    const days = Math.floor((dateToUtc(endDate) - dateToUtc(startDate)) / 86_400_000) + 1;
+    const leaveTypeLabels: Record<string, string> = {
+      vacation: 'Vacation',
+      sick: 'Sick Leave',
+      personal: 'Personal',
+      casual: 'Casual Leave',
+      emergency: 'Emergency Leave',
+      paternity: 'Paternity Leave',
+      maternity: 'Maternity Leave',
+    };
+    const toDateString = (date: Date) => {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${date.getFullYear()}-${month}-${day}`;
+    };
+    const appliedOn = toDateString(new Date());
+    setLeaveRequests((current) => [
+      {
+        id: Math.max(0, ...current.map((request) => request.id)) + 1,
+        type: leaveTypeLabels[leaveType],
+        startDate: toDateString(startDate),
+        endDate: toDateString(endDate),
+        days,
+        status: 'Pending',
+        appliedOn,
+      },
+      ...current,
+    ]);
+    toast.info('Demo only: request added to this page session. It was not sent or saved.');
     setStartDate(undefined);
     setEndDate(undefined);
     setLeaveType('');
@@ -64,7 +99,7 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
               </Button>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Leave report download')}>
                 <Download className="h-4 w-4 mr-2" />
                 Download Leave Report
               </Button>
@@ -185,7 +220,7 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
                         <Plus className="mr-2 h-5 w-5" />
                         Submit Request
                       </Button>
-                      <Button variant="outline" className="flex-1">
+                      <Button variant="outline" className="flex-1" onClick={() => notifyDemoAction('Saving leave draft')}>
                         Save as Draft
                       </Button>
                     </div>
@@ -257,7 +292,7 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-center">
-                            <Button variant="ghost" size="sm">View</Button>
+                            <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Leave request details')}>View</Button>
                           </td>
                         </tr>
                       ))}

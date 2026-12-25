@@ -3,6 +3,7 @@ import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { EmployeeSidebar } from './EmployeeSidebar';
+import { notifyDemoAction } from '../portalDemo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 
 interface EmployeePayrollProps {
@@ -149,11 +150,11 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                               </td>
                               <td className="py-3 px-4 text-center">
                                 <div className="flex items-center justify-center gap-2">
-                                  <Button variant="ghost" size="sm">
+                                  <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Payslip preview')}>
                                     <Eye className="h-4 w-4 mr-1" />
                                     View
                                   </Button>
-                                  <Button variant="ghost" size="sm">
+                                  <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Payslip download')}>
                                     <Download className="h-4 w-4 mr-1" />
                                     Download
                                   </Button>
@@ -244,7 +245,7 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                         <p className="text-sm text-gray-600 mb-3">
                           Submit your tax-saving investment declarations to optimize your tax deductions.
                         </p>
-                        <Button className="bg-blue-600 hover:bg-blue-700">
+                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Tax declaration submission')}>
                           Submit Tax Declaration
                         </Button>
                       </div>
@@ -255,7 +256,7 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                             <h4>Form 16 - FY 2023-24</h4>
                             <Badge>Available</Badge>
                           </div>
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Tax form download')}>
                             <Download className="h-4 w-4 mr-2" />
                             Download Form 16
                           </Button>
@@ -266,7 +267,7 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                             <h4>Investment Proofs</h4>
                             <Badge variant="secondary">Pending</Badge>
                           </div>
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Investment proof upload')}>
                             <FileText className="h-4 w-4 mr-2" />
                             Upload Proofs
                           </Button>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { 
   Users, UserPlus, Calendar, Clock, DollarSign, TrendingUp,
   Settings, LogOut, FileText, Award, AlertCircle, CheckCircle
@@ -7,6 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { BrandLogo } from '../../BrandLogo';
+import { notifyDemoAction } from '../portalDemo';
+import { toast } from 'sonner@2.0.3';
 
 interface AdminDashboardProps {
   onNavigate: (page: string) => void;
@@ -21,12 +24,12 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
     { label: 'Monthly Payroll', value: '$1.2M', icon: DollarSign, change: '+8%', color: 'text-purple-600' },
   ];
 
-  const pendingApprovals = [
+  const [pendingApprovals, setPendingApprovals] = useState([
     { employee: 'Sarah Johnson', type: 'Leave Request', details: 'Vacation: Dec 20-27', priority: 'Normal' },
     { employee: 'Michael Chen', type: 'Timesheet', details: 'Week ending Nov 1', priority: 'High' },
     { employee: 'Emily Rodriguez', type: 'Expense', details: 'Travel expenses: $1,250', priority: 'High' },
     { employee: 'David Patel', type: 'Leave Request', details: 'Sick Leave: Nov 10-11', priority: 'Normal' },
-  ];
+  ]);
 
   const recentActivities = [
     { action: 'New employee onboarded', user: 'Jessica Smith', time: '2 hours ago' },
@@ -49,6 +52,11 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
     onNavigate('home');
   };
 
+  const handleApproval = (employee: string, decision: 'approved' | 'rejected') => {
+    setPendingApprovals((current) => current.filter((approval) => approval.employee !== employee));
+    toast.info(`Demo only: approval ${decision} in this page session. No records were changed.`);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -68,7 +76,7 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
               >
                 Employee View
               </Button>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label="Admin settings" onClick={() => notifyDemoAction('Admin settings')}>
                 <Settings className="h-5 w-5" />
               </Button>
               <Button variant="ghost" onClick={handleLogout}>
@@ -177,17 +185,17 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
                       <p className="text-sm text-gray-600">{approval.type}: {approval.details}</p>
                     </div>
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="text-green-600">
+                      <Button size="sm" variant="outline" className="text-green-600" aria-label={`Approve ${approval.employee} request`} onClick={() => handleApproval(approval.employee, 'approved')}>
                         <CheckCircle className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" className="text-red-600">
+                      <Button size="sm" variant="outline" className="text-red-600" aria-label={`Reject ${approval.employee} request`} onClick={() => handleApproval(approval.employee, 'rejected')}>
                         <AlertCircle className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                 ))}
               </div>
-              <Button variant="outline" className="w-full mt-4">
+              <Button variant="outline" className="w-full mt-4" onClick={() => onNavigate('employee-approvals')}>
                 View All Approvals
               </Button>
             </CardContent>

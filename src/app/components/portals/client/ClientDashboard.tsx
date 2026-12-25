@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Progress } from '../../ui/progress';
 import { BrandLogo } from '../../BrandLogo';
+import { notifyDemoAction } from '../portalDemo';
 
 interface ClientDashboardProps {
   onNavigate: (page: string) => void;
@@ -68,10 +69,10 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
               <h1>Client Portal</h1>
             </div>
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label="Notifications" onClick={() => notifyDemoAction('Notifications')}>
                 <Bell className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label="Portal settings" onClick={() => notifyDemoAction('Portal settings')}>
                 <Settings className="h-5 w-5" />
               </Button>
               <Button variant="ghost" onClick={handleLogout}>
@@ -146,7 +147,7 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Button
-                onClick={() => onNavigate('client-projects')}
+                onClick={() => onNavigate('client-portal-projects')}
                 variant="outline"
                 className="h-20 flex flex-col items-center justify-center"
               >
@@ -154,7 +155,7 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
                 <span>View Projects</span>
               </Button>
               <Button
-                onClick={() => onNavigate('client-invoices')}
+                onClick={() => onNavigate('client-portal-invoices')}
                 variant="outline"
                 className="h-20 flex flex-col items-center justify-center"
               >
@@ -162,7 +163,7 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
                 <span>Invoices</span>
               </Button>
               <Button
-                onClick={() => onNavigate('client-tickets')}
+                onClick={() => onNavigate('client-portal-tickets')}
                 variant="outline"
                 className="h-20 flex flex-col items-center justify-center"
               >
@@ -170,7 +171,7 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
                 <span>Support</span>
               </Button>
               <Button
-                onClick={() => onNavigate('client-documents')}
+                onClick={() => onNavigate('client-portal-documents')}
                 variant="outline"
                 className="h-20 flex flex-col items-center justify-center"
               >
@@ -208,7 +209,7 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
                   </div>
                 ))}
                 <Button 
-                  onClick={() => onNavigate('client-projects')}
+                  onClick={() => onNavigate('client-portal-projects')}
                   variant="outline" 
                   className="w-full"
                 >
@@ -247,7 +248,7 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
                   </div>
                 ))}
                 <Button 
-                  onClick={() => onNavigate('client-invoices')}
+                  onClick={() => onNavigate('client-portal-invoices')}
                   variant="outline" 
                   className="w-full"
                 >
@@ -287,7 +288,7 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
                 </div>
               ))}
               <Button 
-                onClick={() => onNavigate('client-tickets')}
+                onClick={() => onNavigate('client-portal-tickets')}
                 variant="outline" 
                 className="w-full"
               >

@@ -5,6 +5,7 @@ import { GlassyCard } from '../../ui/glassy-card';
 import { motion } from 'motion/react';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { notifyDemoAction } from '../portalDemo';
 
 interface InvestorDashboardProps {
   onNavigate: (page: string) => void;
@@ -160,6 +161,8 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Notifications"
+                onClick={() => notifyDemoAction('Notifications')}
                 className="text-white hover:bg-white/10 relative"
               >
                 <Bell className="h-5 w-5" />
@@ -195,11 +198,11 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
                 <p className="text-gray-600">Your portfolio has grown by 28.3% this quarter</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg">
+                <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg" onClick={() => notifyDemoAction('Investor report download')}>
                   <Download className="h-4 w-4 mr-2" />
                   Download Report
                 </Button>
-                <Button variant="outline" className="border-purple-300">
+                <Button variant="outline" className="border-purple-300" onClick={() => onNavigate('contact')}>
                   <Calendar className="h-4 w-4 mr-2" />
                   Schedule Meeting
                 </Button>
@@ -238,7 +241,7 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl text-gray-800">Investment Portfolio</h3>
-                <Button variant="ghost" className="text-purple-600 hover:text-purple-700">
+                <Button variant="ghost" className="text-purple-600 hover:text-purple-700" onClick={() => notifyDemoAction('Additional portfolio records')}>
                   View All
                 </Button>
               </div>
@@ -409,7 +412,7 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
                     <p className="text-xs text-gray-500 mb-2">{report.type}</p>
                     <div className="flex items-center justify-between">
                       <p className="text-xs text-gray-400">{report.date}</p>
-                      <Button size="sm" variant="ghost" className="h-7 text-xs">
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => notifyDemoAction('Investor report download')}>
                         <Download className="h-3 w-3 mr-1" />
                         Download
                       </Button>
@@ -447,15 +450,15 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
             <GlassyCard gradient="green" className="p-6">
               <h3 className="text-lg mb-4 text-gray-800">Quick Actions</h3>
               <div className="space-y-2">
-                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm">
+                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => notifyDemoAction('Investor statements')}>
                   <FileText className="h-4 w-4 mr-2" />
                   View Statements
                 </Button>
-                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm">
+                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => notifyDemoAction('Portfolio analysis')}>
                   <TrendingUp className="h-4 w-4 mr-2" />
                   Portfolio Analysis
                 </Button>
-                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm">
+                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => notifyDemoAction('Tax document download')}>
                   <Download className="h-4 w-4 mr-2" />
                   Tax Documents
                 </Button>

@@ -3,6 +3,7 @@ import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { EmployeeSidebar } from './EmployeeSidebar';
+import { notifyDemoAction } from '../portalDemo';
 import { Progress } from '../../ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 
@@ -137,7 +138,7 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
                             <span>Due: {new Date(training.dueDate).toLocaleDateString()}</span>
                           </div>
                         </div>
-                        <Button className="bg-blue-600 hover:bg-blue-700">
+                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction(`${training.status === 'Completed' ? 'Training review' : 'Training launch'}`)}>
                           {training.status === 'Completed' ? 'Review' : training.status === 'In Progress' ? 'Continue' : 'Start'}
                           <Play className="h-4 w-4 ml-2" />
                         </Button>
@@ -177,7 +178,7 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
                         </div>
                         <div className="flex items-center justify-between pt-3 border-t">
                           <span className="text-sm text-gray-600">{course.enrolled} enrolled</span>
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Course enrollment')}>
                             Enroll Now
                           </Button>
                         </div>
@@ -209,7 +210,7 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
                           </div>
                           <div className="flex items-center gap-3">
                             <Badge className="bg-green-600">{cert.status}</Badge>
-                            <Button variant="outline" size="sm">
+                            <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Certificate viewing')}>
                               View Certificate
                             </Button>
                           </div>

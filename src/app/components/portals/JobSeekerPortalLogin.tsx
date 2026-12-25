@@ -90,6 +90,7 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
                   <Label htmlFor="password" className="text-white text-sm">Password</Label>
                   <button
                     type="button"
+                    onClick={() => toast.info('Password reset is unavailable in this demo. Contact the portal administrator.')}
                     className="text-sm text-orange-200 hover:text-white transition-colors duration-200"
                   >
                     Forgot Password?
@@ -107,6 +108,7 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/70 hover:text-white transition-colors duration-200"
                   >
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

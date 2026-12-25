@@ -5,6 +5,7 @@ import { GlassyCard } from '../../ui/glassy-card';
 import { motion } from 'motion/react';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { notifyDemoAction } from '../portalDemo';
 
 interface CompanyDashboardProps {
   onNavigate: (page: string) => void;
@@ -157,6 +158,8 @@ export function CompanyDashboard({ onNavigate, onLogout }: CompanyDashboardProps
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Notifications"
+                onClick={() => notifyDemoAction('Notifications')}
                 className="text-white hover:bg-white/10 relative"
               >
                 <Bell className="h-5 w-5" />
@@ -192,11 +195,11 @@ export function CompanyDashboard({ onNavigate, onLogout }: CompanyDashboardProps
                 <p className="text-gray-600">Unified view of all business operations and stakeholders</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 shadow-lg">
+                <Button className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 shadow-lg" onClick={() => notifyDemoAction('Company analytics')}>
                   <BarChart3 className="h-4 w-4 mr-2" />
                   Analytics
                 </Button>
-                <Button variant="outline" className="border-slate-300">
+                <Button variant="outline" className="border-slate-300" onClick={() => notifyDemoAction('Company calendar')}>
                   <Calendar className="h-4 w-4 mr-2" />
                   Calendar
                 </Button>

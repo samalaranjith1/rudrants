@@ -5,6 +5,8 @@ import { GlassyCard } from '../../ui/glassy-card';
 import { motion } from 'motion/react';
 import { Badge } from '../../ui/badge';
 import { Input } from '../../ui/input';
+import { notifyDemoAction } from '../portalDemo';
+import { toast } from 'sonner@2.0.3';
 
 interface JobSeekerDashboardProps {
   onNavigate: (page: string) => void;
@@ -13,11 +15,14 @@ interface JobSeekerDashboardProps {
 
 export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [locationQuery, setLocationQuery] = useState('');
+  const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
+  const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
 
   const stats = [
-    { label: 'Applications', value: '12', icon: FileText, color: 'blue' as const, change: '+3' },
+    { label: 'Applications', value: String(12 + appliedJobIds.size), icon: FileText, color: 'blue' as const, change: '+3' },
     { label: 'Interviews', value: '4', icon: Users, color: 'green' as const, change: '+2' },
-    { label: 'Saved Jobs', value: '28', icon: Heart, color: 'purple' as const, change: '+5' },
+    { label: 'Saved Jobs', value: String(28 + savedJobs.size), icon: Heart, color: 'purple' as const, change: '+5' },
     { label: 'Profile Views', value: '156', icon: TrendingUp, color: 'orange' as const, change: '+12' },
   ];
 
@@ -54,7 +59,7 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
     },
   ];
 
-  const applications = [
+  const [applications, setApplications] = useState([
     {
       company: 'Rudrants - Software Tech Solutions',
       position: 'React Developer',
@@ -79,7 +84,7 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
       stage: 'Pending',
       statusColor: 'orange' as const,
     },
-  ];
+  ]);
 
   const upcomingInterviews = [
     {
@@ -99,6 +104,47 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
       interviewer: 'Sarah Smith - HR Manager',
     },
   ];
+
+  const filteredJobs = recommendedJobs.filter((job) => {
+    const query = searchQuery.trim().toLowerCase();
+    const location = locationQuery.trim().toLowerCase();
+    const matchesQuery = !query || `${job.title} ${job.company} ${job.skills.join(' ')}`.toLowerCase().includes(query);
+    const matchesLocation = !location || job.location.toLowerCase().includes(location);
+    return matchesQuery && matchesLocation;
+  });
+
+  const toggleSavedJob = (jobKey: string) => {
+    setSavedJobs((current) => {
+      const next = new Set(current);
+      if (next.has(jobKey)) {
+        next.delete(jobKey);
+      } else {
+        next.add(jobKey);
+      }
+      return next;
+    });
+  };
+
+  const handleApply = (job: (typeof recommendedJobs)[number]) => {
+    const jobKey = `${job.title}|${job.company}`;
+    if (appliedJobIds.has(jobKey)) {
+      return;
+    }
+
+    setAppliedJobIds((current) => new Set(current).add(jobKey));
+    setApplications((current) => [
+      {
+        company: job.company,
+        position: job.title,
+        status: 'Demo preview',
+        date: new Date().toISOString().slice(0, 10),
+        stage: 'Not submitted',
+        statusColor: 'orange' as const,
+      },
+      ...current,
+    ]);
+    toast.info('Demo only: application preview added to this page session. It was not sent or saved.');
+  };
 
   const handleLogout = () => {
     onLogout();
@@ -124,6 +170,8 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Notifications"
+                onClick={() => notifyDemoAction('Notifications')}
                 className="text-white hover:bg-white/10 relative"
               >
                 <Bell className="h-5 w-5" />
@@ -159,11 +207,11 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
                 <p className="text-gray-600">You have 3 new job matches and 2 upcoming interviews</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 shadow-lg">
+                <Button className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 shadow-lg" onClick={() => notifyDemoAction('Profile editing')}>
                   <User className="h-4 w-4 mr-2" />
                   Complete Profile
                 </Button>
-                <Button variant="outline" className="border-orange-300">
+                <Button variant="outline" className="border-orange-300" onClick={() => notifyDemoAction('Resume upload')}>
                   <FileText className="h-4 w-4 mr-2" />
                   Update Resume
                 </Button>
@@ -203,6 +251,7 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
                 placeholder="Job title, keywords, or company"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search jobs by title, keyword, or company"
                 className="pl-10 bg-white/50 border-gray-200"
               />
             </div>
@@ -210,10 +259,16 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
               <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
               <Input
                 placeholder="City, state, or remote"
+                value={locationQuery}
+                onChange={(e) => setLocationQuery(e.target.value)}
+                aria-label="Filter jobs by location"
                 className="pl-10 bg-white/50 border-gray-200"
               />
             </div>
-            <Button className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 shadow-lg md:w-auto w-full">
+            <Button
+              onClick={() => document.getElementById('job-search-results')?.scrollIntoView({ behavior: 'smooth' })}
+              className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 shadow-lg md:w-auto w-full"
+            >
               <Search className="h-4 w-4 mr-2" />
               Search Jobs
             </Button>
@@ -225,14 +280,14 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
           <div className="lg:col-span-2 space-y-6 md:space-y-8">
             {/* Recommended Jobs */}
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div id="job-search-results" className="flex items-center justify-between mb-4">
                 <h3 className="text-xl text-gray-800">Recommended For You</h3>
-                <Button variant="ghost" className="text-orange-600 hover:text-orange-700">
+                <Button variant="ghost" className="text-orange-600 hover:text-orange-700" onClick={() => notifyDemoAction('Additional job listings')}>
                   View All
                 </Button>
               </div>
               <div className="space-y-4">
-                {recommendedJobs.map((job, index) => (
+                {filteredJobs.map((job, index) => (
                   <GlassyCard key={index} gradient="blue" delay={index * 0.1} className="p-5 md:p-6">
                     <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
                       <div className="flex-1">
@@ -271,13 +326,30 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
                         <Badge className="bg-green-500 text-white">{job.match} Match</Badge>
                         <p className="text-sm text-gray-500">{job.postedDays}d ago</p>
                         <div className="flex gap-2 mt-2">
-                          <Button variant="outline" size="sm" className="border-orange-300">
-                            <Heart className="h-4 w-4" />
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="border-orange-300"
+                            aria-label={`${savedJobs.has(`${job.title}|${job.company}`) ? 'Unsave' : 'Save'} ${job.title}`}
+                            aria-pressed={savedJobs.has(`${job.title}|${job.company}`)}
+                            onClick={() => toggleSavedJob(`${job.title}|${job.company}`)}
+                          >
+                            <Heart className={`h-4 w-4 ${savedJobs.has(`${job.title}|${job.company}`) ? 'fill-current text-red-500' : ''}`} />
                           </Button>
-                          <Button size="sm" className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700">
-                            Apply Now
+                          <Button
+                            size="sm"
+                            disabled={appliedJobIds.has(`${job.title}|${job.company}`)}
+                            onClick={() => handleApply(job)}
+                            className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700"
+                          >
+                            {appliedJobIds.has(`${job.title}|${job.company}`) ? 'Preview Added' : 'Apply Preview'}
                           </Button>
                         </div>
+                        {filteredJobs.length === 0 && (
+                          <p className="rounded-lg border border-dashed border-orange-300 p-6 text-center text-gray-600">
+                            No sample jobs match those search filters.
+                          </p>
+                        )}
                       </div>
                     </div>
                   </GlassyCard>
@@ -357,15 +429,15 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Button variant="outline" className="w-full justify-start border-orange-300 text-sm" size="sm">
+                  <Button variant="outline" className="w-full justify-start border-orange-300 text-sm" size="sm" onClick={() => notifyDemoAction('Work experience editing')}>
                     <FileText className="h-4 w-4 mr-2" />
                     Add Work Experience
                   </Button>
-                  <Button variant="outline" className="w-full justify-start border-orange-300 text-sm" size="sm">
+                  <Button variant="outline" className="w-full justify-start border-orange-300 text-sm" size="sm" onClick={() => notifyDemoAction('Education editing')}>
                     <BookOpen className="h-4 w-4 mr-2" />
                     Add Education
                   </Button>
-                  <Button variant="outline" className="w-full justify-start border-orange-300 text-sm" size="sm">
+                  <Button variant="outline" className="w-full justify-start border-orange-300 text-sm" size="sm" onClick={() => notifyDemoAction('Certification editing')}>
                     <Award className="h-4 w-4 mr-2" />
                     Add Certifications
                   </Button>

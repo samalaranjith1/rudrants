@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { ArrowLeft, CheckCircle, Circle, Clock } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { EmployeeSidebar } from './EmployeeSidebar';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeTasksProps {
   onNavigate: (page: string) => void;
@@ -11,7 +13,7 @@ interface EmployeeTasksProps {
 }
 
 export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTasksProps) {
-  const tasks = [
+  const [tasks, setTasks] = useState([
     {
       id: 1,
       title: 'Complete API Documentation',
@@ -57,7 +59,15 @@ export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTas
       status: 'Completed',
       completed: true,
     },
-  ];
+  ]);
+
+  const toggleTask = (taskId: number) => {
+    setTasks((current) => current.map((task) => (
+      task.id === taskId
+        ? { ...task, completed: !task.completed, status: task.completed ? 'Pending' : 'Completed' }
+        : task
+    )));
+  };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -151,7 +161,12 @@ export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTas
                     <CardContent className="p-6">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-4 flex-1">
-                          <button className="mt-1">
+                          <button
+                            type="button"
+                            className="mt-1"
+                            aria-label={`${task.completed ? 'Mark incomplete' : 'Mark complete'}: ${task.title}`}
+                            onClick={() => toggleTask(task.id)}
+                          >
                             {task.completed ? (
                               <CheckCircle className="h-6 w-6 text-green-600" />
                             ) : (
@@ -175,7 +190,7 @@ export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTas
                             </div>
                           </div>
                         </div>
-                        <Button variant="outline" size="sm">
+                        <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Task details')}>
                           View Details
                         </Button>
                       </div>

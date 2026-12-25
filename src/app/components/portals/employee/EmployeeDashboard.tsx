@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { 
   Calendar, Clock, FileText, DollarSign, Award, TrendingUp,
   Bell, Settings, LogOut, Users, Briefcase, MessageSquare, Search,
@@ -11,6 +12,7 @@ import { Input } from '../../ui/input';
 import { EmployeeSidebar } from './EmployeeSidebar';
 import { Progress } from '../../ui/progress';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../../ui/dropdown-menu';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeDashboardProps {
   onNavigate: (page: string) => void;
@@ -19,6 +21,7 @@ interface EmployeeDashboardProps {
 }
 
 export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDashboardProps) {
+  const [searchQuery, setSearchQuery] = useState('');
   const quickStats = [
     { label: 'Hours This Week', value: '38.5', icon: Clock, color: 'bg-blue-500', progress: 96 },
     { label: 'Leave Balance', value: '12 days', icon: Calendar, color: 'bg-green-500', progress: 60 },
@@ -44,7 +47,7 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
     { title: 'Apply Leave', icon: Calendar, page: 'employee-leave', color: 'text-green-600' },
     { title: 'Timesheet', icon: Clock, page: 'employee-timesheet', color: 'text-blue-600' },
     { title: 'Payslips', icon: DollarSign, page: 'employee-payroll', color: 'text-purple-600' },
-    { title: 'IT Support', icon: MessageSquare, page: 'employee-itsupport', color: 'text-orange-600' },
+    { title: 'IT Support', icon: MessageSquare, page: 'employee-it-support', color: 'text-orange-600' },
     { title: 'Learning', icon: Award, page: 'employee-trainings', color: 'text-indigo-600' },
     { title: 'My Tasks', icon: Briefcase, page: 'employee-tasks', color: 'text-pink-600' },
   ];
@@ -75,12 +78,15 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
                 <Input
                   type="search"
                   placeholder="Search..."
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  aria-label="Search employee portal links"
                   className="pl-10 w-64 bg-white/10 border-white/20 text-white placeholder:text-white/50 backdrop-blur-xl focus:bg-white/20 focus:border-white/40"
                 />
               </div>
 
               {/* Notifications */}
-              <Button variant="ghost" size="icon" className="relative text-white hover:bg-white/10">
+              <Button variant="ghost" size="icon" aria-label="Notifications" onClick={() => notifyDemoAction('Notifications')} className="relative text-white hover:bg-white/10">
                 <Bell className="h-5 w-5" />
                 <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
               </Button>
@@ -106,7 +112,7 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
                     <User className="mr-2 h-4 w-4" />
                     Profile
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-white/10 focus:bg-white/10">
+                  <DropdownMenuItem onClick={() => notifyDemoAction('Employee settings')} className="hover:bg-white/10 focus:bg-white/10">
                     <Settings className="mr-2 h-4 w-4" />
                     Settings
                   </DropdownMenuItem>
@@ -164,7 +170,9 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {quickLinks.map((link, index) => {
+                    {quickLinks
+                      .filter((link) => link.title.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+                      .map((link, index) => {
                       const Icon = link.icon;
                       return (
                         <Button
@@ -178,6 +186,9 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
                         </Button>
                       );
                     })}
+                    {quickLinks.every((link) => !link.title.toLowerCase().includes(searchQuery.trim().toLowerCase())) && (
+                      <p className="col-span-full py-4 text-center text-sm text-blue-200">No matching portal links.</p>
+                    )}
                   </div>
                 </CardContent>
               </Card>

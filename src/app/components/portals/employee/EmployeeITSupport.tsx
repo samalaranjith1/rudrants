@@ -9,6 +9,7 @@ import { Input } from '../../ui/input';
 import { Textarea } from '../../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { toast } from 'sonner@2.0.3';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeITSupportProps {
   onNavigate: (page: string) => void;
@@ -21,27 +22,54 @@ export function EmployeeITSupport({ onNavigate, userRole = 'employee' }: Employe
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
 
-  const tickets = [
+  const [tickets, setTickets] = useState([
     { id: 'TKT-1234', subject: 'Laptop running slow', category: 'Hardware', priority: 'Medium', status: 'In Progress', createdOn: '2024-12-12', assignedTo: 'IT Support Team' },
     { id: 'TKT-1233', subject: 'Unable to access email', category: 'Email', priority: 'High', status: 'Resolved', createdOn: '2024-12-10', assignedTo: 'John Support' },
     { id: 'TKT-1232', subject: 'VPN connection issues', category: 'Network', priority: 'High', status: 'Resolved', createdOn: '2024-12-08', assignedTo: 'Network Team' },
     { id: 'TKT-1231', subject: 'Software installation request', category: 'Software', priority: 'Low', status: 'Closed', createdOn: '2024-12-05', assignedTo: 'IT Admin' },
-  ];
+  ]);
 
   const quickActions = [
-    { title: 'Reset Password', icon: Mail, description: 'Reset your email or system password', action: 'password-reset' },
-    { title: 'Request Software', icon: Monitor, description: 'Request new software installation', action: 'software-request' },
-    { title: 'Report Hardware Issue', icon: Laptop, description: 'Report laptop or hardware problems', action: 'hardware-issue' },
-    { title: 'Network Issues', icon: Wifi, description: 'Report connectivity problems', action: 'network-issue' },
+    { title: 'Reset Password', icon: Mail, description: 'Reset your email or system password', category: 'access' },
+    { title: 'Request Software', icon: Monitor, description: 'Request new software installation', category: 'software' },
+    { title: 'Report Hardware Issue', icon: Laptop, description: 'Report laptop or hardware problems', category: 'hardware' },
+    { title: 'Network Issues', icon: Wifi, description: 'Report connectivity problems', category: 'network' },
   ];
 
   const handleSubmit = () => {
-    if (!category || !priority || !subject || !description) {
+    if (!category || !priority || !subject.trim() || !description.trim()) {
       toast.error('Please fill in all fields');
       return;
     }
 
-    toast.success('Support ticket created successfully');
+    const categoryLabels: Record<string, string> = {
+      hardware: 'Hardware Issue',
+      software: 'Software/Application',
+      network: 'Network/Connectivity',
+      email: 'Email & Communication',
+      access: 'Access & Permissions',
+      other: 'Other',
+    };
+    const priorityLabels: Record<string, string> = {
+      low: 'Low',
+      medium: 'Medium',
+      high: 'High',
+      critical: 'Critical',
+    };
+    const createdOn = new Date().toISOString().slice(0, 10);
+    setTickets((current) => [
+      {
+        id: `TKT-${1235 + current.length - 4}`,
+        subject: subject.trim(),
+        category: categoryLabels[category],
+        priority: priorityLabels[priority],
+        status: 'Open',
+        createdOn,
+        assignedTo: 'Unassigned',
+      },
+      ...current,
+    ]);
+    toast.info('Demo only: ticket added to this page session. It was not sent or saved.');
     setCategory('');
     setPriority('');
     setSubject('');
@@ -50,7 +78,7 @@ export function EmployeeITSupport({ onNavigate, userRole = 'employee' }: Employe
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <EmployeeSidebar onNavigate={onNavigate} currentPage="employee-itsupport" userRole={userRole} />
+      <EmployeeSidebar onNavigate={onNavigate} currentPage="employee-it-support" userRole={userRole} />
 
       <div className="flex-1 flex flex-col">
         <header className="bg-white border-b">
@@ -74,13 +102,25 @@ export function EmployeeITSupport({ onNavigate, userRole = 'employee' }: Employe
               {quickActions.map((action, index) => {
                 const Icon = action.icon;
                 return (
-                  <Card key={index} className="hover:shadow-lg transition-shadow cursor-pointer">
+                  <Card key={index} className="hover:shadow-lg transition-shadow">
                     <CardContent className="p-6 text-center">
                       <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-3">
                         <Icon className="h-8 w-8 text-blue-600" />
                       </div>
                       <h4 className="mb-2">{action.title}</h4>
                       <p className="text-sm text-gray-600">{action.description}</p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="mt-4 w-full"
+                        onClick={() => {
+                          setCategory(action.category);
+                          setSubject(action.title);
+                          document.getElementById('employee-support-ticket-form')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                      >
+                        Use template
+                      </Button>
                     </CardContent>
                   </Card>
                 );
@@ -89,7 +129,7 @@ export function EmployeeITSupport({ onNavigate, userRole = 'employee' }: Employe
 
             <div className="grid lg:grid-cols-3 gap-6 mb-6">
               {/* Create Ticket */}
-              <Card className="lg:col-span-2">
+              <Card id="employee-support-ticket-form" className="lg:col-span-2">
                 <CardHeader>
                   <CardTitle>Create New Support Ticket</CardTitle>
                 </CardHeader>
@@ -176,7 +216,7 @@ export function EmployeeITSupport({ onNavigate, userRole = 'employee' }: Employe
                       <h4 className="mb-1 text-sm">Email Support</h4>
                       <p className="text-sm text-gray-600">itsupport@rudrants.com</p>
                     </div>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full" onClick={() => notifyDemoAction('Knowledge base')}>
                       View Knowledge Base
                     </Button>
                   </div>
@@ -229,7 +269,7 @@ export function EmployeeITSupport({ onNavigate, userRole = 'employee' }: Employe
                           </td>
                           <td className="py-3 px-4">{new Date(ticket.createdOn).toLocaleDateString()}</td>
                           <td className="py-3 px-4 text-center">
-                            <Button variant="ghost" size="sm">
+                            <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Ticket details')} aria-label={`View ticket ${ticket.id}`}>
                               <MessageSquare className="h-4 w-4 mr-1" />
                               View
                             </Button>

@@ -1,14 +1,18 @@
+import { useState } from 'react';
 import { ArrowLeft, FileText, Download, Eye, Folder, Upload } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { notifyDemoAction } from '../portalDemo';
 
 interface ClientDocumentsProps {
   onNavigate: (page: string) => void;
 }
 
 export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
+  const [selectedCategory, setSelectedCategory] = useState('All Documents');
+
   const documents = [
     {
       id: 1,
@@ -100,6 +104,9 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
     { name: 'Design', count: documents.filter(d => d.category === 'Design').length },
     { name: 'Reports', count: documents.filter(d => d.category === 'Reports').length },
   ];
+  const filteredDocuments = selectedCategory === 'All Documents'
+    ? documents
+    : documents.filter((document) => document.category === selectedCategory);
 
   const getFileIcon = (type: string) => {
     return <FileText className="h-10 w-10 text-blue-600" />;
@@ -115,7 +122,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
               Back to Dashboard
             </Button>
 
-            <Button className="bg-blue-600 hover:bg-blue-700">
+            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Document upload')}>
               <Upload className="h-5 w-5 mr-2" />
               Upload Document
             </Button>
@@ -137,7 +144,11 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                 {categories.map((category, index) => (
                   <button
                     key={index}
-                    className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                    aria-pressed={selectedCategory === category.name}
+                    onClick={() => setSelectedCategory(category.name)}
+                    className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors ${
+                      selectedCategory === category.name ? 'bg-blue-50 text-blue-700' : 'hover:bg-gray-50'
+                    }`}
                   >
                     <div className="flex items-center">
                       <Folder className="h-5 w-5 text-blue-600 mr-3" />
@@ -160,7 +171,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
               </TabsList>
 
               <TabsContent value="all" className="space-y-4">
-                {documents.map((doc) => (
+                {filteredDocuments.map((doc) => (
                   <Card key={doc.id} className="hover:shadow-lg transition-shadow">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
@@ -181,11 +192,11 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document preview')}>
                             <Eye className="h-4 w-4 mr-2" />
                             View
                           </Button>
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document download')}>
                             <Download className="h-4 w-4 mr-2" />
                             Download
                           </Button>
@@ -197,7 +208,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
               </TabsContent>
 
               <TabsContent value="recent">
-                {documents.slice(0, 5).map((doc) => (
+                {filteredDocuments.slice(0, 5).map((doc) => (
                   <Card key={doc.id} className="mb-4">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
@@ -211,7 +222,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document download')} aria-label={`Download ${doc.name}`}>
                             <Download className="h-4 w-4" />
                           </Button>
                         </div>
@@ -230,7 +241,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-3">
-                          {documents.filter(d => d.project === project).map((doc) => (
+                          {filteredDocuments.filter(d => d.project === project).map((doc) => (
                             <div key={doc.id} className="flex items-center justify-between p-3 border rounded-lg">
                               <div className="flex items-center gap-3">
                                 {getFileIcon(doc.type)}
@@ -240,7 +251,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                                 </div>
                               </div>
                               <div className="flex gap-2">
-                                <Button variant="outline" size="sm">
+                                <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document download')} aria-label={`Download ${doc.name}`}>
                                   <Download className="h-4 w-4" />
                                 </Button>
                               </div>

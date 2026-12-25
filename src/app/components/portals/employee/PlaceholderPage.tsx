@@ -38,9 +38,9 @@ export function PlaceholderPage({ onNavigate, userRole = 'employee', currentPage
                 <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
                   <Construction className="h-10 w-10 text-blue-600" />
                 </div>
-                <h2 className="mb-2">Coming Soon</h2>
+                <h2 className="mb-2">Not Available in Demo</h2>
                 <p className="text-gray-600 max-w-md mx-auto">
-                  This feature is currently under development. Please check back later or contact support for more information.
+                  This prototype does not connect to employee records or workflows. No changes can be submitted from this page.
                 </p>
               </CardContent>
             </Card>

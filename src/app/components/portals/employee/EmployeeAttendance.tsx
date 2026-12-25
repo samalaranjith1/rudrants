@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft, Clock, CheckCircle, XCircle, Download } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
@@ -5,6 +6,8 @@ import { Badge } from '../../ui/badge';
 import { EmployeeSidebar } from './EmployeeSidebar';
 import { Calendar } from '../../ui/calendar';
 import { Progress } from '../../ui/progress';
+import { toast } from 'sonner@2.0.3';
+import { notifyDemoAction } from '../portalDemo';
 
 interface EmployeeAttendanceProps {
   onNavigate: (page: string) => void;
@@ -12,11 +15,24 @@ interface EmployeeAttendanceProps {
 }
 
 export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: EmployeeAttendanceProps) {
-  const todayAttendance = {
+  const [todayAttendance, setTodayAttendance] = useState({
     checkIn: '09:15 AM',
     checkOut: '-',
     status: 'Present',
     hours: '6.5',
+  });
+
+  const handleCheckOut = () => {
+    if (todayAttendance.checkOut !== '-') {
+      toast.info('A demo checkout is already recorded for today.');
+      return;
+    }
+
+    setTodayAttendance((current) => ({
+      ...current,
+      checkOut: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    }));
+    toast.info('Demo only: checkout updated for this page session. It was not saved.');
   };
 
   const monthlyStats = {
@@ -49,7 +65,7 @@ export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: Employ
               </Button>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Attendance report download')}>
                 <Download className="h-4 w-4 mr-2" />
                 Download Report
               </Button>
@@ -89,11 +105,11 @@ export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: Employ
                   </div>
                 </div>
                 <div className="mt-6 flex gap-3 justify-center">
-                  <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleCheckOut}>
                     <Clock className="h-4 w-4 mr-2" />
                     Mark Check Out
                   </Button>
-                  <Button variant="outline">
+                  <Button variant="outline" onClick={() => onNavigate('employee-regularization')}>
                     Request Regularization
                   </Button>
                 </div>
