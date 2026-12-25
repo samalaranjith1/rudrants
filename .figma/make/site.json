@@ -1,0 +1,10 @@
+{
+  "description": "This web application offers a comprehensive corporate platform with employee and client portals, facilitating management, services, and communication.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
