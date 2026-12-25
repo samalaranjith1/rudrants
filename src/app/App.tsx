@@ -901,7 +901,7 @@ export default function App() {
   };
 
   // Check if we're on a portal page
-  const isPortalPage = currentPage.includes('portal') || currentPage.includes('employee-') || currentPage.includes('client-') || currentPage.includes('admin-') || currentPage.includes('jobseeker-') || currentPage.includes('investor-') || currentPage.includes('hr-') || currentPage.includes('company-');
+  const isPortalPage = currentPage.includes('portal') || currentPage.includes('employee-') || currentPage.includes('admin-') || currentPage.includes('jobseeker-') || currentPage.includes('investor-') || currentPage.includes('hr-') || currentPage.includes('company-');
   const showFloatingButtons = !isPortalPage;
 
   return (

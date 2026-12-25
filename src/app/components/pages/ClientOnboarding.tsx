@@ -41,6 +41,18 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
   });
 
   const totalSteps = 4;
+  const stepTitles = [
+    'Company information',
+    'Contact information',
+    'Project details',
+    'Additional information',
+  ];
+  const stepDescriptions = [
+    'Tell us a little about your organization.',
+    'Share who we should contact about your request.',
+    'Choose the services you need and outline the project.',
+    'Add any context that will help us prepare for a conversation.',
+  ];
 
   const serviceGroups = [
     {
@@ -96,21 +108,25 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
 
   const validateStep = () => {
     if (step === 1) {
-      if (!formData.companyName || !formData.industry || !formData.companySize) {
+      if (!formData.companyName.trim() || !formData.industry || !formData.companySize) {
         toast.error('Please fill in all required fields');
         return false;
       }
     } else if (step === 2) {
-      if (!formData.contactName || !formData.email || !formData.phone) {
+      if (!formData.contactName.trim() || !formData.email.trim() || !formData.phone.trim()) {
         toast.error('Please fill in all required fields');
         return false;
       }
-      if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      if (!/\S+@\S+\.\S+/.test(formData.email.trim())) {
         toast.error('Please enter a valid email address');
         return false;
       }
     } else if (step === 3) {
-      if (formData.servicesInterested.length === 0 || !formData.projectDescription || !formData.timeline) {
+      if (
+        formData.servicesInterested.length === 0 ||
+        !formData.projectDescription.trim() ||
+        !formData.timeline
+      ) {
         toast.error('Please fill in all required fields');
         return false;
       }
@@ -132,8 +148,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
       case 1:
         return (
           <div className="space-y-6">
-            <h2 className="mb-6">Company Information</h2>
-            
+            <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <Label htmlFor="companyName">Company Name *</Label>
               <Input
@@ -148,7 +163,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
             <div>
               <Label htmlFor="industry">Industry *</Label>
               <Select value={formData.industry} onValueChange={(value) => handleInputChange('industry', value)}>
-                <SelectTrigger className="mt-1">
+                <SelectTrigger id="industry" className="mt-1">
                   <SelectValue placeholder="Select your industry" />
                 </SelectTrigger>
                 <SelectContent>
@@ -166,7 +181,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
             <div>
               <Label htmlFor="companySize">Company Size *</Label>
               <Select value={formData.companySize} onValueChange={(value) => handleInputChange('companySize', value)}>
-                <SelectTrigger className="mt-1">
+                <SelectTrigger id="companySize" className="mt-1">
                   <SelectValue placeholder="Select company size" />
                 </SelectTrigger>
                 <SelectContent>
@@ -189,14 +204,14 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
                 className="mt-1"
               />
             </div>
+            </div>
           </div>
         );
 
       case 2:
         return (
           <div className="space-y-6">
-            <h2 className="mb-6">Contact Information</h2>
-            
+            <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <Label htmlFor="contactName">Full Name *</Label>
               <Input
@@ -242,40 +257,54 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
                 className="mt-1"
               />
             </div>
+            </div>
           </div>
         );
 
       case 3:
         return (
           <div className="space-y-6">
-            <h2 className="mb-6">Project Details</h2>
-            
             <div>
-              <Label className="mb-3 block">Services Interested In *</Label>
-              <div className="space-y-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-slate-900">Services Interested In *</p>
+                <span className="text-sm text-gray-500" aria-live="polite">
+                  {formData.servicesInterested.length} selected
+                </span>
+              </div>
+              <div className="space-y-4">
                 {serviceGroups.map((group) => (
-                  <fieldset key={group.name}>
-                    <legend className="mb-3 font-medium text-gray-800">{group.name}</legend>
+                  <fieldset key={group.name} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                    <legend className="px-1 text-sm font-semibold text-slate-800">{group.name}</legend>
                     <div className="grid md:grid-cols-2 gap-4">
-                      {group.services.map((service) => (
-                        <div key={service} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={service}
-                            checked={formData.servicesInterested.includes(service)}
-                            onCheckedChange={() => handleServiceToggle(service)}
-                          />
-                          <label
-                            htmlFor={service}
-                            className="cursor-pointer select-none"
+                      {group.services.map((service) => {
+                        const selected = formData.servicesInterested.includes(service);
+                        const serviceId = service.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                        return (
+                          <div
+                            key={service}
+                            className={`flex items-start gap-3 rounded-lg border p-3 transition-colors ${
+                              selected
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-slate-200 bg-white hover:border-blue-300'
+                            }`}
                           >
-                            {service}
-                          </label>
-                        </div>
-                      ))}
+                            <Checkbox
+                              id={serviceId}
+                              checked={selected}
+                              onCheckedChange={() => handleServiceToggle(service)}
+                              className="mt-0.5"
+                            />
+                            <label htmlFor={serviceId} className="cursor-pointer text-sm leading-5 text-slate-700">
+                              {service}
+                            </label>
+                          </div>
+                        );
+                      })}
                     </div>
                   </fieldset>
                 ))}
               </div>
+              <p className="mt-2 text-sm text-gray-500">Choose one or more services that best fit your needs.</p>
             </div>
 
             <div>
@@ -289,10 +318,11 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
               />
             </div>
 
+            <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <Label htmlFor="timeline">Expected Timeline *</Label>
               <Select value={formData.timeline} onValueChange={(value) => handleInputChange('timeline', value)}>
-                <SelectTrigger className="mt-1">
+                <SelectTrigger id="timeline" className="mt-1">
                   <SelectValue placeholder="Select timeline" />
                 </SelectTrigger>
                 <SelectContent>
@@ -308,7 +338,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
             <div>
               <Label htmlFor="budget">Estimated Budget Range</Label>
               <Select value={formData.budget} onValueChange={(value) => handleInputChange('budget', value)}>
-                <SelectTrigger className="mt-1">
+                <SelectTrigger id="budget" className="mt-1">
                   <SelectValue placeholder="Select budget range" />
                 </SelectTrigger>
                 <SelectContent>
@@ -320,14 +350,13 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
                 </SelectContent>
               </Select>
             </div>
+            </div>
           </div>
         );
 
       case 4:
         return (
           <div className="space-y-6">
-            <h2 className="mb-6">Additional Information</h2>
-            
             <div>
               <Label htmlFor="currentChallenges">Current Challenges</Label>
               <Textarea
@@ -369,72 +398,88 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-20">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-12 md:py-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="mb-4">Client Onboarding</h1>
-          <p className="text-gray-600">
-            Let's get started on your digital transformation journey
+        <div className="mb-8 text-left sm:mb-10">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+            Rudrants | Project inquiry
+          </p>
+          <h1 className="mb-3 text-slate-900">Let&apos;s talk about your project</h1>
+          <p className="max-w-2xl text-gray-600">
+            Share a few details so our team can understand your goals and prepare a useful first conversation.
           </p>
         </div>
 
         {/* Progress Indicator */}
-        <div className="mb-12">
-          <div className="flex items-center justify-between mb-4">
-            {[1, 2, 3, 4].map((s) => (
-              <div key={s} className="flex items-center flex-1">
-                <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                    s < step
-                      ? 'bg-green-600 text-white'
-                      : s === step
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-200 text-gray-600'
-                  }`}
-                >
-                  {s < step ? <CheckCircle className="h-5 w-5" /> : s}
-                </div>
-                {s < 4 && (
-                  <div
-                    className={`flex-1 h-1 mx-2 transition-colors ${
-                      s < step ? 'bg-green-600' : 'bg-gray-200'
-                    }`}
-                  />
-                )}
+        <Card className="mb-6 border-slate-200 shadow-sm">
+          <CardContent className="p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-slate-900">
+                  Step {step} of {totalSteps}: {stepTitles[step - 1]}
+                </p>
+                <p className="mt-1 text-sm text-slate-500">{stepDescriptions[step - 1]}</p>
               </div>
-            ))}
-          </div>
-          <div className="flex justify-between text-sm text-gray-600">
-            <span>Company</span>
-            <span>Contact</span>
-            <span>Project</span>
-            <span>Additional</span>
-          </div>
-        </div>
+              <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                {Math.round((step / totalSteps) * 100)}%
+              </span>
+            </div>
+            <div className="mb-4 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={step} aria-label="Onboarding progress">
+              <div
+                className="h-full rounded-full bg-blue-600 transition-all duration-300"
+                style={{ width: `${(step / totalSteps) * 100}%` }}
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-center">
+              {stepTitles.map((title, index) => {
+                const stepNumber = index + 1;
+                const isComplete = stepNumber < step;
+                const isCurrent = stepNumber === step;
+                return (
+                  <div
+                    key={title}
+                    className={`text-xs font-medium ${
+                      isCurrent ? 'text-blue-700' : isComplete ? 'text-slate-700' : 'text-slate-400'
+                    }`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                  >
+                    <span className="hidden sm:inline">{title}</span>
+                    <span className="sm:hidden">Step {stepNumber}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Form Card */}
-        <Card>
-          <CardContent className="p-8">
+        <Card className="overflow-hidden border-slate-200 shadow-xl shadow-slate-900/5">
+          <CardHeader className="border-b border-slate-100 bg-white px-6 py-5 sm:px-8">
+            <CardTitle className="text-xl text-slate-900">{stepTitles[step - 1]}</CardTitle>
+            <p className="text-sm text-slate-500">{stepDescriptions[step - 1]}</p>
+          </CardHeader>
+          <CardContent className="p-6 sm:p-8">
             {renderStepContent()}
 
             {/* Navigation Buttons */}
-            <div className="flex justify-between mt-8 pt-6 border-t">
+            <div className="mt-8 flex justify-between border-t border-slate-100 pt-6">
               <Button
+                type="button"
                 variant="outline"
                 onClick={handleBack}
                 disabled={step === 1}
               >
                 <ArrowLeft className="mr-2 h-4 w-4" /> Back
               </Button>
-              
+
               {step < totalSteps ? (
-                <Button onClick={handleNext} className="bg-blue-600 hover:bg-blue-700">
-                  Next <ArrowRight className="ml-2 h-4 w-4" />
+                <Button type="button" onClick={handleNext} className="bg-blue-600 hover:bg-blue-700">
+                  Continue <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               ) : (
-                <Button onClick={handleSubmit} className="bg-green-600 hover:bg-green-700">
-                  Submit <CheckCircle className="ml-2 h-4 w-4" />
+                <Button type="button" onClick={handleSubmit} className="bg-green-600 hover:bg-green-700">
+                  Submit inquiry <CheckCircle className="ml-2 h-4 w-4" />
                 </Button>
               )}
             </div>
@@ -442,26 +487,21 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
         </Card>
 
         {/* Help Section */}
-        <Card className="mt-8 bg-blue-50 border-blue-200">
-          <CardContent className="p-6">
-            <h3 className="mb-2">Need Assistance?</h3>
-            <p className="text-gray-600 mb-4">
-              Our team is here to help you through the onboarding process
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
-                variant="outline"
-                onClick={() => onNavigate('contact')}
-              >
-                Contact Support
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => window.open('tel:+15551234567')}
-              >
-                Call: +1 (555) 123-4567
-              </Button>
+        <Card className="mt-6 border-blue-100 bg-blue-50/70 shadow-sm">
+          <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div>
+              <h3 className="mb-1 text-slate-900">Prefer to talk first?</h3>
+              <p className="text-sm text-slate-600">
+                Contact our team and we&apos;ll help you choose the right next step.
+              </p>
             </div>
+            <Button
+              variant="outline"
+              onClick={() => onNavigate('contact')}
+              className="shrink-0 border-blue-200 bg-white hover:bg-blue-50"
+            >
+              Contact Rudrants
+            </Button>
           </CardContent>
         </Card>
       </div>
