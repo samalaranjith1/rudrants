@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Clock, CheckCircle, XCircle, Download } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
@@ -7,7 +7,10 @@ import { EmployeeSidebar } from './EmployeeSidebar';
 import { Calendar } from '../../ui/calendar';
 import { Progress } from '../../ui/progress';
 import { toast } from 'sonner@2.0.3';
-import { notifyDemoAction } from '../portalDemo';
+import { downloadDemoCsv } from '../portalDemo';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+import { getPortalRecord, savePortalRecord } from '../../../services/modules/portalDataService';
+import { employeeAttendanceSeed } from '../../../services/mocks/employeeSeedData';
 
 interface EmployeeAttendanceProps {
   onNavigate: (page: string) => void;
@@ -21,18 +24,60 @@ export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: Employ
     status: 'Present',
     hours: '6.5',
   });
+  const { records: attendanceRecords, updateRecords: updateAttendanceRecords } = usePortalCollection('employee', 'attendance', employeeAttendanceSeed);
 
-  const handleCheckOut = () => {
+  useEffect(() => {
+    let active = true;
+    getPortalRecord<{ date: string; checkIn: string; checkOut: string; status: string; hours: string }>('employee', 'attendance-today')
+      .then((response) => {
+        if (!active) return;
+        if (!response.success) {
+          toast.error(response.message);
+          return;
+        }
+        if (response.data?.date === new Date().toISOString().slice(0, 10)) {
+          const { date: _date, ...today } = response.data;
+          setTodayAttendance(today);
+        }
+      })
+      .catch((error) => toast.error(error instanceof Error ? error.message : 'Unable to load today\'s attendance.'));
+    return () => { active = false; };
+  }, []);
+
+  const handleCheckOut = async () => {
     if (todayAttendance.checkOut !== '-') {
       toast.info('A demo checkout is already recorded for today.');
       return;
     }
 
-    setTodayAttendance((current) => ({
-      ...current,
-      checkOut: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    }));
-    toast.info('Demo only: checkout updated for this page session. It was not saved.');
+    const now = new Date();
+    const checkOut = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const [clock, period] = todayAttendance.checkIn.split(' ');
+    const [checkInHour, checkInMinute] = clock.split(':').map(Number);
+    const checkInTime = new Date(now);
+    checkInTime.setHours((checkInHour % 12) + (period === 'PM' ? 12 : 0), checkInMinute, 0, 0);
+    const nextAttendance = {
+      ...todayAttendance,
+      checkOut,
+      hours: Math.max(0, (now.getTime() - checkInTime.getTime()) / 3_600_000).toFixed(1),
+    };
+    const response = await savePortalRecord('employee', 'attendance-today', {
+      date: new Date().toISOString().slice(0, 10),
+      ...nextAttendance,
+    });
+    if (!response.success) {
+      toast.error(response.message);
+      return;
+    }
+
+    const date = new Date().toISOString().slice(0, 10);
+    const savedHistory = await updateAttendanceRecords((current) => [
+      { id: Math.max(0, ...current.map((record) => record.id)) + 1, date, ...nextAttendance, hours: Number(nextAttendance.hours) },
+      ...current.filter((record) => record.date !== date),
+    ]);
+    if (!savedHistory) return;
+    setTodayAttendance(nextAttendance);
+    toast.success('Check-out saved in this browser.');
   };
 
   const monthlyStats = {
@@ -42,14 +87,6 @@ export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: Employ
     late: 2,
     totalDays: 21,
   };
-
-  const attendanceRecords = [
-    { id: 1, date: '2024-12-13', checkIn: '09:05 AM', checkOut: '06:15 PM', hours: 9, status: 'Present' },
-    { id: 2, date: '2024-12-12', checkIn: '09:20 AM', checkOut: '06:10 PM', hours: 8.5, status: 'Present' },
-    { id: 3, date: '2024-12-11', checkIn: '09:00 AM', checkOut: '06:05 PM', hours: 9, status: 'Present' },
-    { id: 4, date: '2024-12-10', checkIn: '09:30 AM', checkOut: '02:00 PM', hours: 4.5, status: 'Half Day' },
-    { id: 5, date: '2024-12-09', checkIn: '09:15 AM', checkOut: '06:20 PM', hours: 9, status: 'Present' },
-  ];
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -65,7 +102,11 @@ export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: Employ
               </Button>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Attendance report download')}>
+              <Button variant="outline" size="sm" onClick={() => downloadDemoCsv(
+                'employee-attendance-report.csv',
+                ['Date', 'Check In', 'Check Out', 'Hours', 'Status'],
+                attendanceRecords.map((record) => [record.date, record.checkIn, record.checkOut, record.hours, record.status]),
+              )}>
                 <Download className="h-4 w-4 mr-2" />
                 Download Report
               </Button>
@@ -105,7 +146,7 @@ export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: Employ
                   </div>
                 </div>
                 <div className="mt-6 flex gap-3 justify-center">
-                  <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleCheckOut}>
+                  <Button className="bg-blue-600 hover:bg-blue-700" disabled={todayAttendance.checkOut !== '-'} onClick={() => void handleCheckOut()}>
                     <Clock className="h-4 w-4 mr-2" />
                     Mark Check Out
                   </Button>
@@ -120,7 +161,7 @@ export function EmployeeAttendance({ onNavigate, userRole = 'employee' }: Employ
               {/* Monthly Statistics */}
               <Card className="lg:col-span-2">
                 <CardHeader>
-                  <CardTitle>This Month Summary - December 2024</CardTitle>
+                  <CardTitle>This Month Summary - December 2026</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid md:grid-cols-5 gap-6 mb-6">

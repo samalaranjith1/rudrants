@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { 
   Calendar, Clock, FileText, DollarSign, Award, TrendingUp,
-  Bell, Settings, LogOut, Users, Briefcase, MessageSquare, Search,
+  Settings, LogOut, Users, Briefcase, MessageSquare, Search,
   ChevronDown, User, Menu
 } from 'lucide-react';
 import { Button } from '../../ui/button';
@@ -12,7 +12,8 @@ import { Input } from '../../ui/input';
 import { EmployeeSidebar } from './EmployeeSidebar';
 import { Progress } from '../../ui/progress';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../../ui/dropdown-menu';
-import { notifyDemoAction } from '../portalDemo';
+import { DemoNotificationCenter } from '../DemoNotificationCenter';
+import { DemoPreferencesButton } from '../DemoPreferencesButton';
 
 interface EmployeeDashboardProps {
   onNavigate: (page: string) => void;
@@ -25,12 +26,18 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
   const quickStats = [
     { label: 'Hours This Week', value: '38.5', icon: Clock, color: 'bg-blue-500', progress: 96 },
     { label: 'Leave Balance', value: '12 days', icon: Calendar, color: 'bg-green-500', progress: 60 },
-    { label: 'Pending Tasks', value: '8', icon: FileText, color: 'bg-orange-500', progress: null },
-    { label: 'Pending Approvals', value: '3', icon: Award, color: 'bg-purple-500', progress: null },
+    { label: 'Pending Tasks', value: '4', icon: FileText, color: 'bg-orange-500', progress: null },
+    {
+      label: userRole === 'employee' ? "Today's Status" : 'Pending Approvals',
+      value: userRole === 'employee' ? 'Present' : '3',
+      icon: userRole === 'employee' ? Calendar : Award,
+      color: userRole === 'employee' ? 'bg-green-500' : 'bg-purple-500',
+      progress: null,
+    },
   ];
 
   const recentActivities = [
-    { action: 'Timesheet Approved for Week 49', time: '2 hours ago', type: 'success', icon: Clock },
+    { action: 'Timesheet Approved for Week 51', time: '2 hours ago', type: 'success', icon: Clock },
     { action: 'New Training: Cybersecurity Basics', time: '5 hours ago', type: 'info', icon: Award },
     { action: 'Leave Request Pending Approval', time: '1 day ago', type: 'warning', icon: Calendar },
     { action: 'Performance Review Due - Dec 20', time: '2 days ago', type: 'alert', icon: TrendingUp },
@@ -38,9 +45,9 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
   ];
 
   const upcomingTasks = [
-    { title: 'Submit Timesheet - Week 50', date: 'Due: Today', priority: 'high' },
+    { title: 'Submit Timesheet - Week 52', date: 'Due: Today', priority: 'high' },
     { title: 'Complete Security Training', date: 'Due: Tomorrow', priority: 'medium' },
-    { title: 'Update Goals for Q1 2025', date: 'Due: Dec 20', priority: 'low' },
+    { title: 'Update Goals for Q1 2027', date: 'Due: Jan 5, 2027', priority: 'low' },
   ];
 
   const quickLinks = [
@@ -65,36 +72,33 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
         {/* Top Header */}
-        <header className="bg-gradient-to-r from-blue-900/40 to-indigo-900/40 backdrop-blur-xl border-b border-white/10 sticky top-0 z-30">
+        <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-md sticky top-0 z-30 text-slate-900">
           <div className="px-6 h-16 flex items-center justify-between">
             <div className="flex items-center gap-4 flex-1">
-              <h1 className="text-xl text-white">Employee Self Service</h1>
+              <h1 className="text-xl text-slate-900">Employee Self Service</h1>
             </div>
             
             <div className="flex items-center gap-4">
               {/* Search */}
               <div className="relative hidden md:block">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white/50" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
                 <Input
                   type="search"
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   aria-label="Search employee portal links"
-                  className="pl-10 w-64 bg-white/10 border-white/20 text-white placeholder:text-white/50 backdrop-blur-xl focus:bg-white/20 focus:border-white/40"
+                  className="pl-10 w-64 bg-white border-slate-300 text-slate-900 placeholder:text-slate-500 focus:border-blue-500"
                 />
               </div>
 
               {/* Notifications */}
-              <Button variant="ghost" size="icon" aria-label="Notifications" onClick={() => notifyDemoAction('Notifications')} className="relative text-white hover:bg-white/10">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
-              </Button>
+              <DemoNotificationCenter portal="employee" />
 
               {/* User Menu */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="gap-2 text-white hover:bg-white/10">
+                  <Button variant="ghost" className="gap-2 text-slate-900 hover:bg-slate-100">
                     <Avatar className="h-8 w-8">
                       <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white">JD</AvatarFallback>
                     </Avatar>
@@ -105,19 +109,21 @@ export function EmployeeDashboard({ onNavigate, onLogout, userRole }: EmployeeDa
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-slate-900/95 backdrop-blur-xl border-white/20 text-white">
+                <DropdownMenuContent align="end" className="w-56 bg-white border-slate-200 text-slate-900 shadow-lg">
                   <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-white/10" />
-                  <DropdownMenuItem onClick={() => onNavigate('employee-profile')} className="hover:bg-white/10 focus:bg-white/10">
+                  <DropdownMenuSeparator className="bg-slate-200" />
+                  <DropdownMenuItem onClick={() => onNavigate('employee-profile')} className="hover:bg-slate-100 focus:bg-slate-100">
                     <User className="mr-2 h-4 w-4" />
                     Profile
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => notifyDemoAction('Employee settings')} className="hover:bg-white/10 focus:bg-white/10">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-white/10" />
-                  <DropdownMenuItem onClick={handleLogout} className="hover:bg-white/10 focus:bg-white/10">
+                  <DemoPreferencesButton portal="employee" trigger={
+                    <DropdownMenuItem className="hover:bg-slate-100 focus:bg-slate-100">
+                      <Settings className="mr-2 h-4 w-4" />
+                      Settings
+                    </DropdownMenuItem>
+                  } />
+                  <DropdownMenuSeparator className="bg-slate-200" />
+                  <DropdownMenuItem onClick={handleLogout} className="hover:bg-slate-100 focus:bg-slate-100">
                     <LogOut className="mr-2 h-4 w-4" />
                     Logout
                   </DropdownMenuItem>

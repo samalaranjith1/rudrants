@@ -9,6 +9,7 @@ import { Checkbox } from '../ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { toast } from 'sonner@2.0.3';
 import { SampleContentNotice } from '../SampleContentNotice';
+import { submitClientInquiry } from '../../services/modules/inquiryService';
 
 interface ClientOnboardingProps {
   onNavigate: (page: string) => void;
@@ -16,6 +17,8 @@ interface ClientOnboardingProps {
 
 export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
   const [step, setStep] = useState(1);
+  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     // Step 1: Company Information
     companyName: '',
@@ -86,6 +89,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    setSubmitted(false);
   };
 
   const handleServiceToggle = (service: string) => {
@@ -135,9 +139,22 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
     return true;
   };
 
-  const handleSubmit = () => {
-    if (validateStep()) {
-      toast.info('Demo only: your project inquiry was not sent or saved.');
+  const handleSubmit = async () => {
+    if (submitted || isSubmitting) return;
+    if (!validateStep()) return;
+    setIsSubmitting(true);
+    try {
+      const result = await submitClientInquiry(formData);
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+      setSubmitted(true);
+      toast.success('Your project inquiry is saved in this browser.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to save the project inquiry.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -411,7 +428,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
 
         <div className="mb-6">
           <SampleContentNotice>
-            This inquiry form is a prototype and does not send or store your information.
+            Submitting saves this demo inquiry in this browser. It is not sent to Rudrants.
           </SampleContentNotice>
         </div>
 
@@ -482,11 +499,16 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
                   Continue <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               ) : (
-                <Button type="button" onClick={handleSubmit} className="bg-green-600 hover:bg-green-700">
-                  Preview inquiry (not sent) <CheckCircle className="ml-2 h-4 w-4" />
+                <Button type="button" onClick={handleSubmit} disabled={submitted || isSubmitting} className="bg-green-600 hover:bg-green-700">
+                  {submitted ? 'Inquiry saved' : isSubmitting ? 'Saving inquiry…' : 'Submit inquiry'} <CheckCircle className="ml-2 h-4 w-4" />
                 </Button>
               )}
             </div>
+            {submitted && (
+              <p className="mt-4 rounded-lg bg-green-50 p-4 text-sm text-green-800" role="status">
+                Your inquiry is saved in this browser&apos;s demo data. You can return to the homepage or keep this page open to review your submission.
+              </p>
+            )}
           </CardContent>
         </Card>
 

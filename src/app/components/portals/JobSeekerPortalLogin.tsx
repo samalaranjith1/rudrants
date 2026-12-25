@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { Eye, EyeOff, LogIn, Building2, Sparkles, Briefcase } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Sparkles, Briefcase } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { toast } from 'sonner@2.0.3';
 import { motion } from 'motion/react';
+import { BrandLogo } from '../BrandLogo';
+import { login as authenticate, registerJobSeeker, type AuthSession } from '../../services/modules/authService';
 
 interface JobSeekerPortalLoginProps {
   onNavigate: (page: string) => void;
-  onLogin: () => void;
+  onLogin: (session: AuthSession) => void;
 }
 
 export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLoginProps) {
@@ -18,22 +21,60 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
     email: '',
     password: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registration, setRegistration] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [isRegistering, setIsRegistering] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.email || !formData.password) {
       toast.error('Please enter your credentials');
       return;
     }
 
-    // Demo credentials
-    if (formData.email === 'jobseeker@example.com' && formData.password === 'job123') {
+    setIsSubmitting(true);
+    try {
+      const response = await authenticate({ portal: 'jobseeker', identifier: formData.email, password: formData.password });
+      if (!response.success) {
+        toast.error(response.message);
+        return;
+      }
+      onLogin(response.data);
       toast.success('Welcome to your Job Portal!');
-      onLogin();
       onNavigate('jobseeker-portal-dashboard');
-    } else {
-      toast.error('Invalid credentials. Try: jobseeker@example.com / job123');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to sign in. Please retry.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRegister = async () => {
+    if (registration.password !== registration.confirmPassword) {
+      toast.error('The passwords do not match.');
+      return;
+    }
+    setIsRegistering(true);
+    try {
+      const response = await registerJobSeeker({
+        name: registration.name,
+        email: registration.email,
+        password: registration.password,
+      });
+      if (!response.success) {
+        toast.error(response.message);
+        return;
+      }
+      onLogin(response.data);
+      setRegistrationOpen(false);
+      toast.success('Demo Job Seeker account created.');
+      onNavigate('jobseeker-portal-dashboard');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to create the demo account.');
+    } finally {
+      setIsRegistering(false);
     }
   };
 
@@ -55,12 +96,8 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
       >
         <Card className="backdrop-blur-2xl bg-white/10 border border-white/20 shadow-2xl shadow-black/50">
           <CardHeader className="text-center space-y-6 pb-8">
-            <div className="flex items-center justify-center">
-              <div className="bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-xl border border-white/30 text-white px-8 py-5 rounded-2xl inline-flex items-center shadow-lg">
-                <Building2 className="h-7 w-7 mr-3" />
-                <span className="text-2xl font-semibold tracking-wide">Rudrants</span>
-                <Sparkles className="h-5 w-5 ml-2 text-yellow-300" />
-              </div>
+            <div className="flex items-center justify-center text-white">
+              <BrandLogo compact showName />
             </div>
             <div>
               <div className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/30 to-red-500/30 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full mb-4 shadow-lg">
@@ -117,12 +154,13 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
               </div>
 
               <Button 
-                type="submit" 
+                type="submit"
+                disabled={isSubmitting}
                 className="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white shadow-lg shadow-orange-500/50 border-0 h-12 text-base transition-all duration-300 hover:shadow-xl hover:shadow-orange-500/60 hover:scale-[1.02]" 
                 size="lg"
               >
                 <LogIn className="mr-2 h-5 w-5" />
-                Sign In
+                {isSubmitting ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
 
@@ -147,7 +185,7 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
               <div className="text-sm text-orange-100">
                 Don't have an account? 
                 <button 
-                  onClick={() => onNavigate('careers')}
+                  onClick={() => setRegistrationOpen(true)}
                   className="text-white hover:text-orange-200 transition-colors duration-200 underline ml-1"
                 >
                   Create Account
@@ -163,6 +201,21 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
           </CardContent>
         </Card>
       </motion.div>
+      <Dialog open={registrationOpen} onOpenChange={setRegistrationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create a Job Seeker demo account</DialogTitle>
+            <DialogDescription>This account and its password are stored in this browser only. Do not use a real or reused password.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2"><Label htmlFor="registration-name">Full name</Label><Input id="registration-name" autoComplete="name" value={registration.name} onChange={(event) => setRegistration((current) => ({ ...current, name: event.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="registration-email">Email address</Label><Input id="registration-email" type="email" autoComplete="email" value={registration.email} onChange={(event) => setRegistration((current) => ({ ...current, email: event.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="registration-password">Password (minimum 8 characters)</Label><Input id="registration-password" type="password" autoComplete="new-password" value={registration.password} onChange={(event) => setRegistration((current) => ({ ...current, password: event.target.value }))} /></div>
+            <div className="space-y-2"><Label htmlFor="registration-confirm-password">Confirm password</Label><Input id="registration-confirm-password" type="password" autoComplete="new-password" value={registration.confirmPassword} onChange={(event) => setRegistration((current) => ({ ...current, confirmPassword: event.target.value }))} /></div>
+            <Button className="w-full" onClick={handleRegister} disabled={isRegistering}>{isRegistering ? 'Creating account…' : 'Create demo account'}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

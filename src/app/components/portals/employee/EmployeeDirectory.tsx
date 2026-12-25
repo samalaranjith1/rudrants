@@ -6,7 +6,17 @@ import { Avatar, AvatarFallback } from '../../ui/avatar';
 import { Input } from '../../ui/input';
 import { Badge } from '../../ui/badge';
 import { EmployeeSidebar } from './EmployeeSidebar';
-import { notifyDemoAction } from '../portalDemo';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+
+interface DirectoryEmployee {
+  id: number;
+  name: string;
+  designation: string;
+  department: string;
+  email: string;
+  phone: string;
+  location: string;
+}
 
 interface EmployeeDirectoryProps {
   onNavigate: (page: string) => void;
@@ -15,7 +25,8 @@ interface EmployeeDirectoryProps {
 
 export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: EmployeeDirectoryProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const employees = [
+  const [selectedEmployee, setSelectedEmployee] = useState<DirectoryEmployee | null>(null);
+  const employees: DirectoryEmployee[] = [
     {
       id: 1,
       name: 'Jane Smith',
@@ -149,11 +160,13 @@ export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: Employe
                       </div>
 
                       <div className="flex gap-2 mt-4">
-                        <Button variant="outline" size="sm" className="flex-1" onClick={() => notifyDemoAction('Employee email')}>
-                          <Mail className="h-4 w-4 mr-1" />
-                          Email
+                        <Button asChild variant="outline" size="sm" className="flex-1">
+                          <a href={`mailto:${employee.email}`}>
+                            <Mail className="h-4 w-4 mr-1" />
+                            Email
+                          </a>
                         </Button>
-                        <Button variant="outline" size="sm" className="flex-1" onClick={() => notifyDemoAction('Employee profile')}>
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => setSelectedEmployee(employee)}>
                           View Profile
                         </Button>
                       </div>
@@ -170,6 +183,27 @@ export function EmployeeDirectory({ onNavigate, userRole = 'employee' }: Employe
           </div>
         </div>
       </div>
+
+      <Dialog open={selectedEmployee !== null} onOpenChange={(open) => {
+        if (!open) setSelectedEmployee(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedEmployee?.name}</DialogTitle>
+            <DialogDescription>Illustrative employee-directory profile for the frontend demo.</DialogDescription>
+          </DialogHeader>
+          {selectedEmployee && (
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div><dt className="text-sm text-gray-500">Role</dt><dd className="font-medium">{selectedEmployee.designation}</dd></div>
+              <div><dt className="text-sm text-gray-500">Department</dt><dd className="font-medium">{selectedEmployee.department}</dd></div>
+              <div><dt className="text-sm text-gray-500">Email</dt><dd className="break-all font-medium">{selectedEmployee.email}</dd></div>
+              <div><dt className="text-sm text-gray-500">Phone</dt><dd className="font-medium">{selectedEmployee.phone}</dd></div>
+              <div><dt className="text-sm text-gray-500">Location</dt><dd className="font-medium">{selectedEmployee.location}</dd></div>
+              <div><dt className="text-sm text-gray-500">Employee ID</dt><dd className="font-medium">EMP-{selectedEmployee.id.toString().padStart(3, '0')}</dd></div>
+            </dl>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

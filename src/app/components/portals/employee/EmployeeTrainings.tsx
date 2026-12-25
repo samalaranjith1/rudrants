@@ -1,11 +1,32 @@
+import { useState } from 'react';
 import { ArrowLeft, GraduationCap, Clock, Award, BookOpen, Play, CheckCircle } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { EmployeeSidebar } from './EmployeeSidebar';
-import { notifyDemoAction } from '../portalDemo';
 import { Progress } from '../../ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { toast } from 'sonner@2.0.3';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+
+interface TrainingRecord {
+  id: number | string;
+  title: string;
+  progress: number;
+  duration: string;
+  dueDate: string;
+  status: 'In Progress' | 'Completed' | 'Not Started';
+  type: 'Mandatory' | 'Recommended' | 'Optional';
+}
+
+interface CertificateRecord {
+  id: number;
+  title: string;
+  issueDate: string;
+  expiryDate: string;
+  status: string;
+}
 
 interface EmployeeTrainingsProps {
   onNavigate: (page: string) => void;
@@ -13,12 +34,15 @@ interface EmployeeTrainingsProps {
 }
 
 export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: EmployeeTrainingsProps) {
-  const myTrainings = [
-    { id: 1, title: 'Cybersecurity Fundamentals', progress: 45, duration: '6 hours', dueDate: '2024-12-20', status: 'In Progress', type: 'Mandatory' },
-    { id: 2, title: 'Advanced React Patterns', progress: 80, duration: '8 hours', dueDate: '2024-12-25', status: 'In Progress', type: 'Recommended' },
-    { id: 3, title: 'Leadership Skills Workshop', progress: 100, duration: '4 hours', dueDate: '2024-12-01', status: 'Completed', type: 'Optional' },
-    { id: 4, title: 'Data Privacy & GDPR', progress: 0, duration: '3 hours', dueDate: '2024-12-30', status: 'Not Started', type: 'Mandatory' },
+  const trainingSeed: TrainingRecord[] = [
+    { id: 1, title: 'Cybersecurity Fundamentals', progress: 45, duration: '6 hours', dueDate: '2027-01-08', status: 'In Progress', type: 'Mandatory' },
+    { id: 2, title: 'Advanced React Patterns', progress: 80, duration: '8 hours', dueDate: '2027-01-15', status: 'In Progress', type: 'Recommended' },
+    { id: 3, title: 'Leadership Skills Workshop', progress: 100, duration: '4 hours', dueDate: '2026-12-10', status: 'Completed', type: 'Optional' },
+    { id: 4, title: 'Data Privacy & GDPR', progress: 0, duration: '3 hours', dueDate: '2027-01-20', status: 'Not Started', type: 'Mandatory' },
   ];
+  const { records: myTrainings, updateRecords: updateTrainings, isLoading: trainingsLoading } = usePortalCollection<TrainingRecord>('employee', 'learning-records', trainingSeed);
+  const [selectedTraining, setSelectedTraining] = useState<TrainingRecord | null>(null);
+  const [selectedCertificate, setSelectedCertificate] = useState<CertificateRecord | null>(null);
 
   const availableCourses = [
     { id: 1, title: 'Cloud Architecture on AWS', duration: '10 hours', rating: 4.8, enrolled: 234, category: 'Technical' },
@@ -27,16 +51,52 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
     { id: 4, title: 'Machine Learning Basics', duration: '12 hours', rating: 4.9, enrolled: 123, category: 'Technical' },
   ];
 
-  const certifications = [
+  const certifications: CertificateRecord[] = [
     { id: 1, title: 'AWS Certified Solutions Architect', issueDate: '2024-03-15', expiryDate: '2027-03-15', status: 'Active' },
     { id: 2, title: 'Professional Scrum Master (PSM I)', issueDate: '2023-11-20', expiryDate: '-', status: 'Active' },
   ];
 
+  const newCompletedTrainings = myTrainings.filter((training) => typeof training.id === 'string' && training.status === 'Completed');
   const learningStats = {
-    hoursCompleted: 45,
-    coursesCompleted: 8,
+    hoursCompleted: 45 + newCompletedTrainings.reduce((total, training) => total + (Number.parseInt(training.duration, 10) || 0), 0),
+    coursesCompleted: 8 + newCompletedTrainings.length,
     certifications: 2,
     currentStreak: 7,
+  };
+
+  const handleTrainingProgress = async (training: TrainingRecord) => {
+    const progress = Math.min(100, training.progress + 25);
+    const status: TrainingRecord['status'] = progress === 100 ? 'Completed' : 'In Progress';
+    try {
+      const saved = await updateTrainings((current) => current.map((item) => (
+        item.id === training.id ? { ...item, progress, status } : item
+      )));
+      if (saved) toast.success(status === 'Completed' ? 'Training completed and saved in this browser.' : 'Training progress saved in this browser.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to save training progress.');
+    }
+  };
+
+  const handleEnrollment = async (course: (typeof availableCourses)[number]) => {
+    if (myTrainings.some((training) => training.title === course.title)) {
+      toast.info('You are already enrolled in this course.');
+      return;
+    }
+    try {
+      const dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const saved = await updateTrainings((current) => [{
+        id: `course-${course.id}`,
+        title: course.title,
+        progress: 0,
+        duration: course.duration,
+        dueDate,
+        status: 'Not Started',
+        type: 'Optional',
+      }, ...current]);
+      if (saved) toast.success('Course enrollment saved in this browser.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to enroll in this course.');
+    }
   };
 
   return (
@@ -116,6 +176,7 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
               </TabsList>
 
               <TabsContent value="mytrainings" className="space-y-4">
+                {trainingsLoading && <p className="text-sm text-gray-600" role="status">Loading saved training records…</p>}
                 {myTrainings.map((training) => (
                   <Card key={training.id} className="hover:shadow-lg transition-shadow">
                     <CardContent className="p-6">
@@ -138,7 +199,11 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
                             <span>Due: {new Date(training.dueDate).toLocaleDateString()}</span>
                           </div>
                         </div>
-                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction(`${training.status === 'Completed' ? 'Training review' : 'Training launch'}`)}>
+                        <Button
+                          className="bg-blue-600 hover:bg-blue-700"
+                          disabled={trainingsLoading}
+                          onClick={() => training.status === 'Completed' ? setSelectedTraining(training) : void handleTrainingProgress(training)}
+                        >
                           {training.status === 'Completed' ? 'Review' : training.status === 'In Progress' ? 'Continue' : 'Start'}
                           <Play className="h-4 w-4 ml-2" />
                         </Button>
@@ -178,8 +243,13 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
                         </div>
                         <div className="flex items-center justify-between pt-3 border-t">
                           <span className="text-sm text-gray-600">{course.enrolled} enrolled</span>
-                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Course enrollment')}>
-                            Enroll Now
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={trainingsLoading || myTrainings.some((training) => training.title === course.title)}
+                            onClick={() => void handleEnrollment(course)}
+                          >
+                            {myTrainings.some((training) => training.title === course.title) ? 'Enrolled' : 'Enroll Now'}
                           </Button>
                         </div>
                       </CardContent>
@@ -210,7 +280,7 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
                           </div>
                           <div className="flex items-center gap-3">
                             <Badge className="bg-green-600">{cert.status}</Badge>
-                            <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Certificate viewing')}>
+                            <Button variant="outline" size="sm" onClick={() => setSelectedCertificate(cert)}>
                               View Certificate
                             </Button>
                           </div>
@@ -224,6 +294,43 @@ export function EmployeeTrainings({ onNavigate, userRole = 'employee' }: Employe
           </div>
         </div>
       </div>
+
+      <Dialog open={selectedTraining !== null} onOpenChange={(open) => {
+        if (!open) setSelectedTraining(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedTraining?.title}</DialogTitle>
+            <DialogDescription>Training progress is a local demonstration record, not a connected learning platform.</DialogDescription>
+          </DialogHeader>
+          {selectedTraining && (
+            <div className="space-y-3">
+              <p>Status: <span className="font-medium">{selectedTraining.status}</span></p>
+              <p>Completion: <span className="font-medium">{selectedTraining.progress}%</span></p>
+              <p>Duration: <span className="font-medium">{selectedTraining.duration}</span></p>
+              <p>Due date: <span className="font-medium">{new Date(`${selectedTraining.dueDate}T00:00:00`).toLocaleDateString()}</span></p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCertificate !== null} onOpenChange={(open) => {
+        if (!open) setSelectedCertificate(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedCertificate?.title}</DialogTitle>
+            <DialogDescription>Illustrative certificate record. No official credential file is stored in this demo.</DialogDescription>
+          </DialogHeader>
+          {selectedCertificate && (
+            <dl className="space-y-2">
+              <div><dt className="text-sm text-gray-500">Status</dt><dd>{selectedCertificate.status}</dd></div>
+              <div><dt className="text-sm text-gray-500">Issued</dt><dd>{new Date(`${selectedCertificate.issueDate}T00:00:00`).toLocaleDateString()}</dd></div>
+              {selectedCertificate.expiryDate !== '-' && <div><dt className="text-sm text-gray-500">Expires</dt><dd>{new Date(`${selectedCertificate.expiryDate}T00:00:00`).toLocaleDateString()}</dd></div>}
+            </dl>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

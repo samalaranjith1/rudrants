@@ -4,8 +4,11 @@ import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
 import { EmployeeSidebar } from './EmployeeSidebar';
-import { notifyDemoAction } from '../portalDemo';
+import { toast } from 'sonner@2.0.3';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+import { employeeTaskSeed, type EmployeeTask } from '../../../services/mocks/employeeSeedData';
 
 interface EmployeeTasksProps {
   onNavigate: (page: string) => void;
@@ -13,60 +16,20 @@ interface EmployeeTasksProps {
 }
 
 export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTasksProps) {
-  const [tasks, setTasks] = useState([
-    {
-      id: 1,
-      title: 'Complete API Documentation',
-      project: 'Cloud Migration',
-      priority: 'High',
-      dueDate: '2025-11-06',
-      status: 'In Progress',
-      completed: false,
-    },
-    {
-      id: 2,
-      title: 'Review Code Changes',
-      project: 'Mobile App Development',
-      priority: 'Medium',
-      dueDate: '2025-11-05',
-      status: 'Pending',
-      completed: false,
-    },
-    {
-      id: 3,
-      title: 'Update Database Schema',
-      project: 'Data Analytics Platform',
-      priority: 'High',
-      dueDate: '2025-11-04',
-      status: 'Overdue',
-      completed: false,
-    },
-    {
-      id: 4,
-      title: 'Prepare Presentation Slides',
-      project: 'Cloud Migration',
-      priority: 'Low',
-      dueDate: '2025-11-10',
-      status: 'Pending',
-      completed: false,
-    },
-    {
-      id: 5,
-      title: 'Fix Login Bug',
-      project: 'Mobile App Development',
-      priority: 'Critical',
-      dueDate: '2025-11-04',
-      status: 'Completed',
-      completed: true,
-    },
-  ]);
+  const { records: tasks, updateRecords: updateTasks } = usePortalCollection<EmployeeTask>('employee', 'tasks', employeeTaskSeed);
+  const [selectedTask, setSelectedTask] = useState<EmployeeTask | null>(null);
 
-  const toggleTask = (taskId: number) => {
-    setTasks((current) => current.map((task) => (
-      task.id === taskId
-        ? { ...task, completed: !task.completed, status: task.completed ? 'Pending' : 'Completed' }
-        : task
-    )));
+  const toggleTask = async (taskId: number) => {
+    try {
+      const saved = await updateTasks((current) => current.map((task) => (
+        task.id === taskId
+          ? { ...task, completed: !task.completed, status: task.completed ? 'Pending' : 'Completed' }
+          : task
+      )));
+      if (saved) toast.success('Task status saved in this browser.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to save the task status.');
+    }
   };
 
   const getPriorityColor = (priority: string) => {
@@ -165,7 +128,7 @@ export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTas
                             type="button"
                             className="mt-1"
                             aria-label={`${task.completed ? 'Mark incomplete' : 'Mark complete'}: ${task.title}`}
-                            onClick={() => toggleTask(task.id)}
+                            onClick={() => void toggleTask(task.id)}
                           >
                             {task.completed ? (
                               <CheckCircle className="h-6 w-6 text-green-600" />
@@ -190,7 +153,11 @@ export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTas
                             </div>
                           </div>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Task details')}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedTask(task)}
+                        >
                           View Details
                         </Button>
                       </div>
@@ -233,6 +200,25 @@ export function EmployeeTasks({ onNavigate, userRole = 'employee' }: EmployeeTas
               </TabsContent>
             </Tabs>
           </div>
+
+          <Dialog open={selectedTask !== null} onOpenChange={(open) => {
+            if (!open) setSelectedTask(null);
+          }}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{selectedTask?.title}</DialogTitle>
+                <DialogDescription>Task details from your illustrative employee workspace.</DialogDescription>
+              </DialogHeader>
+              {selectedTask && (
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  <div><dt className="text-sm text-gray-500">Project</dt><dd className="font-medium">{selectedTask.project}</dd></div>
+                  <div><dt className="text-sm text-gray-500">Priority</dt><dd className="font-medium">{selectedTask.priority}</dd></div>
+                  <div><dt className="text-sm text-gray-500">Due date</dt><dd className="font-medium">{new Date(`${selectedTask.dueDate}T00:00:00`).toLocaleDateString()}</dd></div>
+                  <div><dt className="text-sm text-gray-500">Status</dt><dd className="font-medium">{selectedTask.status}</dd></div>
+                </dl>
+              )}
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>

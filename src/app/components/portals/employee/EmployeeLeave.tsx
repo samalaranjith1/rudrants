@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Calendar as CalendarIcon, Plus, Download } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
@@ -8,10 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Calendar } from '../../ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover';
 import { Badge } from '../../ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
 import { toast } from 'sonner@2.0.3';
 import { EmployeeSidebar } from './EmployeeSidebar';
 import { Progress } from '../../ui/progress';
-import { notifyDemoAction } from '../portalDemo';
+import { downloadDemoCsv } from '../portalDemo';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+import { getPortalRecord, savePortalRecord } from '../../../services/modules/portalDataService';
+import { employeeLeaveRequestSeed, type EmployeeLeaveRequest } from '../../../services/mocks/employeeSeedData';
 
 interface EmployeeLeaveProps {
   onNavigate: (page: string) => void;
@@ -23,13 +27,29 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
   const [endDate, setEndDate] = useState<Date>();
   const [leaveType, setLeaveType] = useState('');
   const [reason, setReason] = useState('');
+  const [selectedRequest, setSelectedRequest] = useState<EmployeeLeaveRequest | null>(null);
 
-  const [leaveRequests, setLeaveRequests] = useState([
-    { id: 1, type: 'Vacation', startDate: '2025-12-20', endDate: '2025-12-27', days: 5, status: 'Pending', appliedOn: '2025-12-01' },
-    { id: 2, type: 'Sick Leave', startDate: '2025-11-10', endDate: '2025-11-11', days: 2, status: 'Approved', appliedOn: '2025-11-05' },
-    { id: 3, type: 'Personal', startDate: '2025-10-15', endDate: '2025-10-15', days: 1, status: 'Approved', appliedOn: '2025-10-10' },
-    { id: 4, type: 'Casual Leave', startDate: '2025-09-22', endDate: '2025-09-23', days: 2, status: 'Approved', appliedOn: '2025-09-18' },
-  ]);
+  const { records: leaveRequests, updateRecords: updateLeaveRequests, isLoading } = usePortalCollection('employee', 'leave-requests', employeeLeaveRequestSeed);
+
+  useEffect(() => {
+    let active = true;
+    getPortalRecord<{ startDate: string; endDate: string; leaveType: string; reason: string }>('employee', 'leave-draft')
+      .then((response) => {
+        if (!active) return;
+        if (!response.success) {
+          toast.error(response.message);
+          return;
+        }
+        if (!response.data) return;
+        const draft = response.data;
+        setStartDate(draft.startDate ? new Date(`${draft.startDate}T00:00:00`) : undefined);
+        setEndDate(draft.endDate ? new Date(`${draft.endDate}T00:00:00`) : undefined);
+        setLeaveType(draft.leaveType);
+        setReason(draft.reason);
+      })
+      .catch((error) => toast.error(error instanceof Error ? error.message : 'Unable to load the saved leave draft.'));
+    return () => { active = false; };
+  }, []);
 
   const leaveBalance = [
     { type: 'Vacation Leave', available: 12, used: 8, total: 20, color: 'bg-blue-500' },
@@ -38,7 +58,13 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
     { type: 'Casual Leave', available: 5, used: 2, total: 7, color: 'bg-orange-500' },
   ];
 
-  const handleSubmit = () => {
+  const toDateString = (date: Date) => {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+  };
+
+  const handleSubmit = async () => {
     if (!startDate || !endDate || !leaveType || !reason) {
       toast.error('Please fill in all fields');
       return;
@@ -60,13 +86,8 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
       paternity: 'Paternity Leave',
       maternity: 'Maternity Leave',
     };
-    const toDateString = (date: Date) => {
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      return `${date.getFullYear()}-${month}-${day}`;
-    };
     const appliedOn = toDateString(new Date());
-    setLeaveRequests((current) => [
+    const saved = await updateLeaveRequests((current) => [
       {
         id: Math.max(0, ...current.map((request) => request.id)) + 1,
         type: leaveTypeLabels[leaveType],
@@ -78,11 +99,32 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
       },
       ...current,
     ]);
-    toast.info('Demo only: request added to this page session. It was not sent or saved.');
+    if (!saved) return;
+    toast.success('Leave request saved in this browser.');
+    try {
+      const clearDraftResponse = await savePortalRecord('employee', 'leave-draft', null);
+      if (!clearDraftResponse.success) toast.error(clearDraftResponse.message);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to clear the saved draft.');
+    }
     setStartDate(undefined);
     setEndDate(undefined);
     setLeaveType('');
     setReason('');
+  };
+
+  const handleSaveDraft = async () => {
+    const response = await savePortalRecord('employee', 'leave-draft', {
+      startDate: startDate ? toDateString(startDate) : '',
+      endDate: endDate ? toDateString(endDate) : '',
+      leaveType,
+      reason,
+    });
+    if (!response.success) {
+      toast.error(response.message);
+      return;
+    }
+    toast.success('Leave draft saved in this browser.');
   };
 
   return (
@@ -99,7 +141,11 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
               </Button>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Leave report download')}>
+              <Button variant="outline" size="sm" onClick={() => downloadDemoCsv(
+                'employee-leave-report.csv',
+                ['Leave Type', 'Start Date', 'End Date', 'Days', 'Applied On', 'Status'],
+                leaveRequests.map((request) => [request.type, request.startDate, request.endDate, request.days, request.appliedOn, request.status]),
+              )}>
                 <Download className="h-4 w-4 mr-2" />
                 Download Leave Report
               </Button>
@@ -220,7 +266,7 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
                         <Plus className="mr-2 h-5 w-5" />
                         Submit Request
                       </Button>
-                      <Button variant="outline" className="flex-1" onClick={() => notifyDemoAction('Saving leave draft')}>
+                      <Button variant="outline" className="flex-1" onClick={() => void handleSaveDraft()}>
                         Save as Draft
                       </Button>
                     </div>
@@ -275,6 +321,7 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
                       </tr>
                     </thead>
                     <tbody>
+                      {isLoading && <tr><td colSpan={7} className="py-3 text-center text-sm text-gray-500">Loading saved leave requests...</td></tr>}
                       {leaveRequests.map((request) => (
                         <tr key={request.id} className="border-b hover:bg-gray-50">
                           <td className="py-3 px-4">{request.type}</td>
@@ -292,7 +339,13 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-center">
-                            <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Leave request details')}>View</Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setSelectedRequest(request)}
+                            >
+                              View
+                            </Button>
                           </td>
                         </tr>
                       ))}
@@ -303,6 +356,26 @@ export function EmployeeLeave({ onNavigate, userRole = 'employee' }: EmployeeLea
             </Card>
           </div>
         </div>
+        <Dialog open={selectedRequest !== null} onOpenChange={(open) => {
+          if (!open) setSelectedRequest(null);
+        }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Leave request details</DialogTitle>
+              <DialogDescription>Demo leave requests are stored in this browser and are not submitted to an HR system.</DialogDescription>
+            </DialogHeader>
+            {selectedRequest && (
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <div><dt className="text-sm text-gray-500">Leave type</dt><dd className="font-medium">{selectedRequest.type}</dd></div>
+                <div><dt className="text-sm text-gray-500">Status</dt><dd className="font-medium">{selectedRequest.status}</dd></div>
+                <div><dt className="text-sm text-gray-500">Start date</dt><dd className="font-medium">{selectedRequest.startDate}</dd></div>
+                <div><dt className="text-sm text-gray-500">End date</dt><dd className="font-medium">{selectedRequest.endDate}</dd></div>
+                <div><dt className="text-sm text-gray-500">Duration</dt><dd className="font-medium">{selectedRequest.days} day(s)</dd></div>
+                <div><dt className="text-sm text-gray-500">Applied on</dt><dd className="font-medium">{selectedRequest.appliedOn}</dd></div>
+              </dl>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

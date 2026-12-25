@@ -270,7 +270,7 @@ export function MobileAppDevelopmentPage({ onNavigate }: MobileAppDevelopmentPag
                 <Button
                   onClick={() => onNavigate('contact')}
                   variant="outline"
-                  className="border-white text-white hover:bg-white/10"
+                  className="border-white bg-transparent text-white hover:bg-white/10"
                   size="lg"
                 >
                   See Our Work
@@ -615,7 +615,7 @@ export function MobileAppDevelopmentPage({ onNavigate }: MobileAppDevelopmentPag
             <Button
               onClick={() => onNavigate('contact')}
               variant="outline"
-              className="border-white text-white hover:bg-white/10"
+              className="border-white bg-transparent text-white hover:bg-white/10"
               size="lg"
             >
               Talk to Our Experts

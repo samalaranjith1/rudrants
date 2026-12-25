@@ -47,7 +47,7 @@ export function ServicePage({
                 <Button
                   onClick={() => onNavigate('contact')}
                   variant="outline"
-                  className="border-white text-white hover:bg-white/10"
+                  className="border-white bg-transparent text-white hover:bg-white/10"
                   size="lg"
                 >
                   Contact Us

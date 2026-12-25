@@ -1,23 +1,40 @@
+import { useState } from 'react';
 import { ArrowLeft, Download, Eye, FileText, DollarSign, TrendingUp } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { EmployeeSidebar } from './EmployeeSidebar';
-import { notifyDemoAction } from '../portalDemo';
+import { downloadDemoCsv } from '../portalDemo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { Input } from '../../ui/input';
+import { Label } from '../../ui/label';
+import { Textarea } from '../../ui/textarea';
+import { toast } from 'sonner@2.0.3';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+import { DocumentUploadButton } from '../DocumentUploadButton';
 
 interface EmployeePayrollProps {
   onNavigate: (page: string) => void;
   userRole?: 'employee' | 'manager' | 'admin';
 }
 
+interface TaxDeclaration {
+  id: string;
+  financialYear: string;
+  regime: string;
+  declaredAmount: number;
+  notes: string;
+  submittedAt: string;
+}
+
 export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeePayrollProps) {
   const payslips = [
-    { id: 1, month: 'November 2024', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2024-12-01' },
-    { id: 2, month: 'October 2024', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2024-11-01' },
-    { id: 3, month: 'September 2024', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2024-10-01' },
-    { id: 4, month: 'August 2024', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2024-09-01' },
-    { id: 5, month: 'July 2024', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2024-08-01' },
+    { id: 1, month: 'November 2026', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2026-12-01' },
+    { id: 2, month: 'October 2026', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2026-11-01' },
+    { id: 3, month: 'September 2026', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2026-10-01' },
+    { id: 4, month: 'August 2026', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2026-09-01' },
+    { id: 5, month: 'July 2026', gross: 6500, deductions: 1300, net: 5200, status: 'Paid', date: '2026-08-01' },
   ];
 
   const compensation = {
@@ -38,6 +55,34 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
     taxPaid: 7800,
     netReceived: 62400,
     pfContribution: 7200,
+  };
+  const [selectedPayslip, setSelectedPayslip] = useState<(typeof payslips)[number] | null>(null);
+  const [taxDeclarationOpen, setTaxDeclarationOpen] = useState(false);
+  const [taxDeclaration, setTaxDeclaration] = useState({ financialYear: '2026-27', regime: 'New', declaredAmount: '', notes: '' });
+  const { records: taxDeclarations, updateRecords: updateTaxDeclarations, isLoading: taxDeclarationsLoading } = usePortalCollection<TaxDeclaration>('employee', 'tax-declarations', []);
+
+  const handleTaxDeclaration = async () => {
+    const declaredAmount = Number(taxDeclaration.declaredAmount);
+    if (!taxDeclaration.declaredAmount || !Number.isFinite(declaredAmount) || declaredAmount <= 0 || !taxDeclaration.notes.trim()) {
+      toast.error('Enter a valid declared amount and supporting details.');
+      return;
+    }
+    try {
+      const saved = await updateTaxDeclarations((current) => [{
+        id: crypto.randomUUID(),
+        financialYear: taxDeclaration.financialYear,
+        regime: taxDeclaration.regime,
+        declaredAmount,
+        notes: taxDeclaration.notes.trim(),
+        submittedAt: new Date().toISOString(),
+      }, ...current]);
+      if (!saved) return;
+      setTaxDeclarationOpen(false);
+      setTaxDeclaration({ financialYear: '2026-27', regime: 'New', declaredAmount: '', notes: '' });
+      toast.success('Tax declaration saved in this browser. It was not filed with any tax authority.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to save the demo tax declaration.');
+    }
   };
 
   return (
@@ -150,11 +195,15 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                               </td>
                               <td className="py-3 px-4 text-center">
                                 <div className="flex items-center justify-center gap-2">
-                                  <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Payslip preview')}>
+                                  <Button variant="ghost" size="sm" onClick={() => setSelectedPayslip(payslip)}>
                                     <Eye className="h-4 w-4 mr-1" />
                                     View
                                   </Button>
-                                  <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Payslip download')}>
+                                  <Button variant="ghost" size="sm" onClick={() => downloadDemoCsv(
+                                    `sample-payslip-${payslip.month.toLowerCase().replace(/\s+/g, '-')}.csv`,
+                                    ['Period', 'Gross', 'Deductions', 'Net', 'Status', 'Notice'],
+                                    [[payslip.month, payslip.gross, payslip.deductions, payslip.net, payslip.status, 'Illustrative demo data; not an official payroll document.']],
+                                  )}>
                                     <Download className="h-4 w-4 mr-1" />
                                     Download
                                   </Button>
@@ -241,11 +290,11 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                   <CardContent>
                     <div className="space-y-4">
                       <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <h3 className="mb-2">Tax Declaration for FY 2024-25</h3>
+                        <h3 className="mb-2">Tax Declaration for FY 2026-27</h3>
                         <p className="text-sm text-gray-600 mb-3">
                           Submit your tax-saving investment declarations to optimize your tax deductions.
                         </p>
-                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Tax declaration submission')}>
+                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setTaxDeclarationOpen(true)}>
                           Submit Tax Declaration
                         </Button>
                       </div>
@@ -253,12 +302,21 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                       <div className="grid md:grid-cols-2 gap-4 mt-6">
                         <div className="p-4 border rounded-lg">
                           <div className="flex items-center justify-between mb-3">
-                            <h4>Form 16 - FY 2023-24</h4>
+                            <h4>Form 16 - FY 2025-26</h4>
                             <Badge>Available</Badge>
                           </div>
-                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Tax form download')}>
+                          <Button variant="outline" size="sm" onClick={() => downloadDemoCsv(
+                            'sample-tax-summary.csv',
+                            ['Field', 'Value'],
+                            [
+                              ['Financial year', '2025-26'],
+                              ['Gross earnings', ytdSummary.grossEarned],
+                              ['Tax paid', ytdSummary.taxPaid],
+                              ['Notice', 'Illustrative demo summary; not Form 16 or an official tax document.'],
+                            ],
+                          )}>
                             <Download className="h-4 w-4 mr-2" />
-                            Download Form 16
+                            Download sample tax summary
                           </Button>
                         </div>
 
@@ -267,11 +325,28 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
                             <h4>Investment Proofs</h4>
                             <Badge variant="secondary">Pending</Badge>
                           </div>
-                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Investment proof upload')}>
+                          <DocumentUploadButton portal="employee" category="investment-proof" className="w-full sm:w-auto">
                             <FileText className="h-4 w-4 mr-2" />
                             Upload Proofs
-                          </Button>
+                          </DocumentUploadButton>
                         </div>
+                      </div>
+                      <div className="rounded-lg border p-4">
+                        <h4 className="font-medium">Saved demo declarations</h4>
+                        {taxDeclarationsLoading ? (
+                          <p className="mt-2 text-sm text-gray-600">Loading declarations…</p>
+                        ) : taxDeclarations.length === 0 ? (
+                          <p className="mt-2 text-sm text-gray-600">No tax declarations have been submitted in this browser.</p>
+                        ) : (
+                          <ul className="mt-2 space-y-2">
+                            {taxDeclarations.map((declaration) => (
+                              <li key={declaration.id} className="flex flex-wrap justify-between gap-2 text-sm">
+                                <span>{declaration.financialYear} · {declaration.regime} regime · ${declaration.declaredAmount.toLocaleString()}</span>
+                                <Badge variant="secondary">Demo saved</Badge>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -281,6 +356,56 @@ export function EmployeePayroll({ onNavigate, userRole = 'employee' }: EmployeeP
           </div>
         </div>
       </div>
+
+      <Dialog open={selectedPayslip !== null} onOpenChange={(open) => {
+        if (!open) setSelectedPayslip(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedPayslip?.month} payslip preview</DialogTitle>
+            <DialogDescription>Illustrative payroll figures for this frontend demo; not an official payslip.</DialogDescription>
+          </DialogHeader>
+          {selectedPayslip && (
+            <dl className="space-y-3">
+              <div className="flex justify-between border-b pb-2"><dt>Gross salary</dt><dd>${selectedPayslip.gross.toLocaleString()}</dd></div>
+              <div className="flex justify-between border-b pb-2"><dt>Deductions</dt><dd className="text-red-600">-${selectedPayslip.deductions.toLocaleString()}</dd></div>
+              <div className="flex justify-between font-semibold"><dt>Net salary</dt><dd>${selectedPayslip.net.toLocaleString()}</dd></div>
+              <div className="flex justify-between text-sm text-gray-600"><dt>Payment date</dt><dd>{selectedPayslip.date}</dd></div>
+            </dl>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={taxDeclarationOpen} onOpenChange={setTaxDeclarationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Submit a demo tax declaration</DialogTitle>
+            <DialogDescription>Saved in this browser only. This does not submit a tax filing or replace professional tax advice.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="tax-financial-year">Financial year</Label>
+              <Input id="tax-financial-year" className="mt-1" value={taxDeclaration.financialYear} onChange={(event) => setTaxDeclaration((current) => ({ ...current, financialYear: event.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="tax-regime">Tax regime</Label>
+              <select id="tax-regime" className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" value={taxDeclaration.regime} onChange={(event) => setTaxDeclaration((current) => ({ ...current, regime: event.target.value }))}>
+                <option>New</option>
+                <option>Old</option>
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="tax-declared-amount">Declared investment amount</Label>
+              <Input id="tax-declared-amount" type="number" min="1" step="0.01" className="mt-1" value={taxDeclaration.declaredAmount} onChange={(event) => setTaxDeclaration((current) => ({ ...current, declaredAmount: event.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="tax-declaration-notes">Supporting details</Label>
+              <Textarea id="tax-declaration-notes" className="mt-1" rows={3} value={taxDeclaration.notes} onChange={(event) => setTaxDeclaration((current) => ({ ...current, notes: event.target.value }))} />
+            </div>
+            <Button className="w-full" onClick={() => void handleTaxDeclaration()} disabled={taxDeclarationsLoading}>Save demo declaration</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

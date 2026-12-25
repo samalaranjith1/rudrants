@@ -1,10 +1,14 @@
-import { useState } from 'react';
-import { ArrowLeft, FileText, Download, Eye, Folder, Upload } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, FileText, Download, Eye, Folder, Upload, Trash2 } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
-import { notifyDemoAction } from '../portalDemo';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { BrandLogo } from '../../BrandLogo';
+import { DocumentUploadButton } from '../DocumentUploadButton';
+import { deletePortalDocument, downloadPortalDocument, getPortalDocumentFile, listPortalDocuments, type PortalDocument } from '../../../services/modules/documentService';
+import { toast } from 'sonner@2.0.3';
 
 interface ClientDocumentsProps {
   onNavigate: (page: string) => void;
@@ -12,8 +16,32 @@ interface ClientDocumentsProps {
 
 export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
   const [selectedCategory, setSelectedCategory] = useState('All Documents');
+  const [uploadedDocuments, setUploadedDocuments] = useState<PortalDocument[]>([]);
+  const [previewDocument, setPreviewDocument] = useState<{ name: string; url: string | null; description: string } | null>(null);
+  const [documentToDelete, setDocumentToDelete] = useState<{ id: string; name: string } | null>(null);
 
-  const documents = [
+  useEffect(() => {
+    let active = true;
+    listPortalDocuments('client')
+      .then((response) => {
+        if (!active) return;
+        if (!response.success) {
+          toast.error(response.message);
+          return;
+        }
+        setUploadedDocuments(response.data);
+      })
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : 'Unable to load documents.');
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => () => {
+    if (previewDocument?.url) URL.revokeObjectURL(previewDocument.url);
+  }, [previewDocument?.url]);
+
+  const sampleDocuments = [
     {
       id: 1,
       name: 'Project Proposal - Cloud Migration.pdf',
@@ -95,14 +123,27 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
       uploadDate: '2025-11-01',
     },
   ];
+  const documents = [
+    ...sampleDocuments,
+    ...uploadedDocuments.map((document) => ({
+      id: document.id,
+      name: document.name,
+      type: document.name.split('.').pop()?.toUpperCase() ?? 'FILE',
+      size: `${(document.size / (1024 * 1024)).toFixed(2)} MB`,
+      category: document.category,
+      project: 'General',
+      uploadedBy: 'You',
+      uploadDate: document.uploadedAt.slice(0, 10),
+      portalDocumentId: document.id,
+    })),
+  ].sort((first, second) => second.uploadDate.localeCompare(first.uploadDate));
 
   const categories = [
     { name: 'All Documents', count: documents.length },
-    { name: 'Proposals', count: documents.filter(d => d.category === 'Proposals').length },
-    { name: 'Contracts', count: documents.filter(d => d.category === 'Contracts').length },
-    { name: 'Technical', count: documents.filter(d => d.category === 'Technical').length },
-    { name: 'Design', count: documents.filter(d => d.category === 'Design').length },
-    { name: 'Reports', count: documents.filter(d => d.category === 'Reports').length },
+    ...Array.from(new Set(documents.map((document) => document.category))).map((name) => ({
+      name,
+      count: documents.filter((document) => document.category === name).length,
+    })),
   ];
   const filteredDocuments = selectedCategory === 'All Documents'
     ? documents
@@ -112,20 +153,98 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
     return <FileText className="h-10 w-10 text-blue-600" />;
   };
 
+  const handlePreview = async (doc: (typeof documents)[number]) => {
+    if (!('portalDocumentId' in doc)) {
+      setPreviewDocument({
+        name: doc.name,
+        url: null,
+        description: 'This is an illustrative sample document entry. No original file is attached.',
+      });
+      return;
+    }
+
+    try {
+      const response = await getPortalDocumentFile('client', doc.portalDocumentId);
+      if (!response.success) {
+        toast.error(response.message);
+        return;
+      }
+      setPreviewDocument({
+        name: doc.name,
+        url: URL.createObjectURL(response.data.file),
+        description: 'Uploaded file stored in this browser.',
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to preview this document.');
+    }
+  };
+
+  const handleDownload = async (doc: (typeof documents)[number]) => {
+    if (!('portalDocumentId' in doc)) {
+      const file = new Blob(
+        [`${doc.name}\n\nIllustrative Rudrants sample document entry.\nProject: ${doc.project}\nCategory: ${doc.category}\nUploaded by: ${doc.uploadedBy}\nDate: ${doc.uploadDate}\n`],
+        { type: 'text/plain;charset=utf-8' },
+      );
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `sample-${doc.name.replace(/[^\w.-]+/g, '-')}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success('Illustrative sample document downloaded.');
+      return;
+    }
+
+    try {
+      const response = await downloadPortalDocument('client', doc.portalDocumentId);
+      if (!response.success) toast.error(response.message);
+      else toast.success(response.message);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to download this document.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!documentToDelete) return;
+    try {
+      const response = await deletePortalDocument('client', documentToDelete.id);
+      if (!response.success) {
+        toast.error(response.message);
+        return;
+      }
+      setUploadedDocuments((current) => current.filter((document) => document.id !== documentToDelete.id));
+      toast.success(`${documentToDelete.name} removed from this browser.`);
+      setDocumentToDelete(null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to remove this document.');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Button variant="ghost" onClick={() => onNavigate('client-portal-dashboard')}>
+            <div className="flex items-center gap-2">
+              <BrandLogo compact showName />
+              <Button variant="ghost" onClick={() => onNavigate('client-portal-dashboard')}>
               <ArrowLeft className="h-5 w-5 mr-2" />
-              Back to Dashboard
-            </Button>
+                <span className="hidden sm:inline">Back to Dashboard</span>
+                <span className="sm:hidden">Back</span>
+              </Button>
+            </div>
 
-            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Document upload')}>
+            <DocumentUploadButton
+              portal="client"
+              category="Uploaded"
+              className="bg-blue-600 hover:bg-blue-700"
+              onUploaded={(document) => setUploadedDocuments((current) => [document, ...current])}
+            >
               <Upload className="h-5 w-5 mr-2" />
-              Upload Document
-            </Button>
+              <span className="hidden sm:inline">Upload Document</span>
+            </DocumentUploadButton>
           </div>
         </div>
       </header>
@@ -192,14 +311,24 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document preview')}>
+                          <Button variant="outline" size="sm" onClick={() => void handlePreview(doc)}>
                             <Eye className="h-4 w-4 mr-2" />
                             View
                           </Button>
-                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document download')}>
+                          <Button variant="outline" size="sm" onClick={() => void handleDownload(doc)}>
                             <Download className="h-4 w-4 mr-2" />
                             Download
                           </Button>
+                          {'portalDocumentId' in doc && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              aria-label={`Delete ${doc.name}`}
+                              onClick={() => setDocumentToDelete({ id: doc.portalDocumentId, name: doc.name })}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </CardContent>
@@ -222,7 +351,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document download')} aria-label={`Download ${doc.name}`}>
+                          <Button variant="outline" size="sm" onClick={() => void handleDownload(doc)} aria-label={`Download ${doc.name}`}>
                             <Download className="h-4 w-4" />
                           </Button>
                         </div>
@@ -234,7 +363,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
 
               <TabsContent value="by-project">
                 <div className="space-y-6">
-                  {['Cloud Migration', 'Mobile App Development', 'Data Analytics Platform'].map((project) => (
+                  {['Cloud Migration', 'Mobile App Development', 'Data Analytics Platform', 'General'].map((project) => (
                     <Card key={project}>
                       <CardHeader>
                         <CardTitle>{project}</CardTitle>
@@ -251,7 +380,7 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
                                 </div>
                               </div>
                               <div className="flex gap-2">
-                                <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Document download')} aria-label={`Download ${doc.name}`}>
+                                <Button variant="outline" size="sm" onClick={() => void handleDownload(doc)} aria-label={`Download ${doc.name}`}>
                                   <Download className="h-4 w-4" />
                                 </Button>
                               </div>
@@ -267,6 +396,31 @@ export function ClientDocuments({ onNavigate }: ClientDocumentsProps) {
           </div>
         </div>
       </div>
+      <Dialog open={Boolean(previewDocument)} onOpenChange={(open) => { if (!open) setPreviewDocument(null); }}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>{previewDocument?.name}</DialogTitle>
+            <DialogDescription>{previewDocument?.description}</DialogDescription>
+          </DialogHeader>
+          {previewDocument?.url
+            ? <iframe title={`Preview ${previewDocument.name}`} src={previewDocument.url} className="h-[65vh] w-full rounded border" />
+            : <p className="rounded border bg-slate-50 p-6 text-sm text-slate-700">{previewDocument?.description}</p>}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={Boolean(documentToDelete)} onOpenChange={(open) => { if (!open) setDocumentToDelete(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this document?</DialogTitle>
+            <DialogDescription>
+              {documentToDelete?.name} will be removed from this browser&apos;s demo storage.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setDocumentToDelete(null)}>Cancel</Button>
+            <Button variant="destructive" onClick={() => void handleDelete()}>Delete document</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

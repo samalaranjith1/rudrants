@@ -1,11 +1,20 @@
 import { useState } from 'react';
-import { LogOut, TrendingUp, DollarSign, BarChart3, FileText, Download, Bell, Calendar, PieChart, TrendingDown, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { LogOut, TrendingUp, DollarSign, BarChart3, FileText, Download, Calendar, PieChart, TrendingDown, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { GlassyCard } from '../../ui/glassy-card';
 import { motion } from 'motion/react';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
-import { notifyDemoAction } from '../portalDemo';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { Input } from '../../ui/input';
+import { Label } from '../../ui/label';
+import { downloadDemoCsv } from '../portalDemo';
+import { BrandLogo } from '../../BrandLogo';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+import { investorInterestSeed, investorMeetingRequestSeed, investorOpportunitySeed, type InvestorInterest, type InvestorMeetingRequest } from '../../../services/mocks/investorSeedData';
+import { toast } from 'sonner@2.0.3';
+import { DemoResetButton } from '../DemoResetButton';
+import { DemoNotificationCenter } from '../DemoNotificationCenter';
 
 interface InvestorDashboardProps {
   onNavigate: (page: string) => void;
@@ -13,6 +22,13 @@ interface InvestorDashboardProps {
 }
 
 export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardProps) {
+  const [portfolioTab, setPortfolioTab] = useState('all');
+  const [meetingOpen, setMeetingOpen] = useState(false);
+  const [meetingDate, setMeetingDate] = useState('');
+  const [meetingTime, setMeetingTime] = useState('');
+  const [meetingNotes, setMeetingNotes] = useState('');
+  const { records: interests, updateRecords: updateInterests, isLoading: interestsLoading } = usePortalCollection<InvestorInterest>('investor', 'investment-interests', investorInterestSeed);
+  const { records: meetingRequests, updateRecords: updateMeetingRequests, isLoading: meetingsLoading } = usePortalCollection<InvestorMeetingRequest>('investor', 'meeting-requests', investorMeetingRequestSeed);
   const portfolioMetrics = [
     { 
       label: 'Total Investment', 
@@ -97,20 +113,20 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
 
   const recentReports = [
     {
-      title: 'Q4 2024 Financial Report',
-      date: '2024-01-10',
+      title: 'Q3 2026 Financial Report',
+      date: '2026-12-18',
       type: 'Quarterly Report',
       status: 'New',
     },
     {
-      title: 'Annual Performance Review 2023',
-      date: '2024-01-05',
+      title: 'Annual Performance Review 2025',
+      date: '2026-12-12',
       type: 'Annual Report',
       status: 'New',
     },
     {
       title: 'Portfolio Analysis - December',
-      date: '2023-12-31',
+      date: '2026-12-01',
       type: 'Monthly Report',
       status: 'Read',
     },
@@ -119,61 +135,102 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
   const upcomingEvents = [
     {
       title: 'Investor Relations Call',
-      date: '2024-01-25',
+      date: '2027-01-25',
       time: '10:00 AM EST',
       type: 'Virtual Meeting',
     },
     {
-      title: 'Q1 2024 Strategy Update',
-      date: '2024-02-05',
+      title: 'Q1 2027 Strategy Update',
+      date: '2027-02-05',
       time: '2:00 PM EST',
       type: 'Webinar',
     },
     {
       title: 'Annual General Meeting',
-      date: '2024-03-15',
+      date: '2027-03-15',
       time: '9:00 AM EST',
       type: 'In-Person',
     },
   ];
+
+  const downloadPortfolio = (fileName: string) => {
+    downloadDemoCsv(
+      fileName,
+      ['Company', 'Sector', 'Invested', 'Current value', 'ROI', 'Shares', 'Status'],
+      investments.map((investment) => [
+        investment.company,
+        investment.sector,
+        investment.invested,
+        investment.currentValue,
+        investment.roi,
+        investment.shares,
+        investment.status,
+      ]),
+    );
+  };
 
   const handleLogout = () => {
     onLogout();
     onNavigate('home');
   };
 
+  const handleRegisterInterest = async (opportunity: (typeof investorOpportunitySeed)[number]) => {
+    if (interests.some((interest) => interest.opportunityId === opportunity.id)) {
+      return;
+    }
+    const saved = await updateInterests((current) => [{
+      id: crypto.randomUUID(),
+      opportunityId: opportunity.id,
+      company: opportunity.company,
+      status: 'Interest registered',
+      submittedAt: new Date().toISOString(),
+    }, ...current]);
+    if (saved) toast.success('Investment interest saved in this browser.');
+  };
+
+  const handleMeetingRequest = async () => {
+    if (!meetingDate || !meetingTime || meetingDate < new Date().toISOString().slice(0, 10)) {
+      toast.error('Choose a valid future date and time.');
+      return;
+    }
+    const saved = await updateMeetingRequests((current) => [{
+      id: crypto.randomUUID(),
+      preferredDate: meetingDate,
+      preferredTime: meetingTime,
+      notes: meetingNotes.trim(),
+      status: 'Request saved',
+      submittedAt: new Date().toISOString(),
+    }, ...current]);
+    if (!saved) return;
+    setMeetingDate('');
+    setMeetingTime('');
+    setMeetingNotes('');
+    setMeetingOpen(false);
+    toast.success('Meeting request saved in this browser. No meeting has been booked.');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-indigo-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-800 text-white shadow-lg sticky top-0 z-40 backdrop-blur-xl border-b border-white/10">
+      <div className="bg-white/95 backdrop-blur-sm text-slate-900 shadow-md sticky top-0 z-40 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
             <div className="flex items-center gap-3">
-              <div className="bg-white/10 backdrop-blur-md p-2 rounded-lg border border-white/20">
-                <TrendingUp className="h-6 w-6 md:h-8 md:w-8" />
+              <div className="bg-white p-1 rounded-lg border border-slate-200 shadow-sm">
+                <BrandLogo compact />
               </div>
               <div>
-                <h1 className="text-lg md:text-xl">Investor Relations</h1>
-                <p className="text-xs md:text-sm text-purple-100">Portfolio Dashboard</p>
+                <h1 className="text-lg md:text-xl">Rudrants</h1>
+                <p className="text-xs md:text-sm text-slate-600">Portfolio Dashboard</p>
               </div>
             </div>
             <div className="flex items-center gap-2 md:gap-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Notifications"
-                onClick={() => notifyDemoAction('Notifications')}
-                className="text-white hover:bg-white/10 relative"
-              >
-                <Bell className="h-5 w-5" />
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                  2
-                </span>
-              </Button>
+              <DemoNotificationCenter portal="investor" />
+              <DemoResetButton />
               <Button
                 onClick={handleLogout}
                 variant="outline"
-                className="border-white/30 text-white hover:bg-white/10 text-sm md:text-base"
+                className="border-slate-300 text-slate-700 hover:bg-slate-100 text-sm md:text-base"
                 size="sm"
               >
                 <LogOut className="h-4 w-4 mr-2" />
@@ -198,11 +255,11 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
                 <p className="text-gray-600">Your portfolio has grown by 28.3% this quarter</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg" onClick={() => notifyDemoAction('Investor report download')}>
+                <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-lg" onClick={() => downloadPortfolio('rudrants-investor-portfolio-sample.csv')}>
                   <Download className="h-4 w-4 mr-2" />
                   Download Report
                 </Button>
-                <Button variant="outline" className="border-purple-300" onClick={() => onNavigate('contact')}>
+                <Button variant="outline" className="border-purple-300" onClick={() => setMeetingOpen(true)}>
                   <Calendar className="h-4 w-4 mr-2" />
                   Schedule Meeting
                 </Button>
@@ -241,12 +298,12 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl text-gray-800">Investment Portfolio</h3>
-                <Button variant="ghost" className="text-purple-600 hover:text-purple-700" onClick={() => notifyDemoAction('Additional portfolio records')}>
+                <Button variant="ghost" className="text-purple-600 hover:text-purple-700" onClick={() => setPortfolioTab('all')}>
                   View All
                 </Button>
               </div>
 
-              <Tabs defaultValue="all" className="w-full">
+              <Tabs value={portfolioTab} onValueChange={setPortfolioTab} className="w-full">
                 <TabsList className="grid w-full grid-cols-4 mb-4">
                   <TabsTrigger value="all">All</TabsTrigger>
                   <TabsTrigger value="performing">Performing</TabsTrigger>
@@ -389,6 +446,69 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
                   ))}
                 </TabsContent>
               </Tabs>
+
+              <div className="mt-8 grid gap-6 lg:grid-cols-2">
+                <GlassyCard gradient="purple" className="p-6">
+                  <h3 className="mb-1 text-lg text-gray-800">Illustrative Opportunities</h3>
+                  <p className="mb-4 text-sm text-gray-600">Sample opportunities for demo purposes; these are not live securities or investment offers.</p>
+                  <div className="space-y-3">
+                    {investorOpportunitySeed.map((opportunity) => {
+                      const registered = interests.some((interest) => interest.opportunityId === opportunity.id);
+                      return (
+                        <div key={opportunity.id} className="rounded-xl border border-white/50 bg-white/60 p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <h4 className="font-semibold text-gray-800">{opportunity.company}</h4>
+                              <p className="text-sm text-gray-600">{opportunity.sector} · {opportunity.stage}</p>
+                            </div>
+                            <Badge variant="outline">{opportunity.indicativeRange}</Badge>
+                          </div>
+                          <p className="my-3 text-sm text-gray-600">{opportunity.summary}</p>
+                          <Button size="sm" variant="outline" disabled={registered || interestsLoading} onClick={() => handleRegisterInterest(opportunity)}>
+                            {registered ? 'Interest registered' : 'Register interest'}
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </GlassyCard>
+                <GlassyCard gradient="blue" className="p-6">
+                  <h3 className="mb-1 text-lg text-gray-800">Your Requests</h3>
+                  <p className="mb-4 text-sm text-gray-600">Requests persist in this browser and are not sent to an investor-relations system.</p>
+                  <div className="space-y-3">
+                    {meetingsLoading ? <p className="text-sm text-gray-600">Loading saved requests…</p> : meetingRequests.length === 0 ? (
+                      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-gray-600">No meeting requests yet.</p>
+                    ) : meetingRequests.map((request) => (
+                      <div key={request.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/50 bg-white/60 p-4">
+                        <div><p className="font-medium text-gray-800">{request.preferredDate} · {request.preferredTime}</p><p className="text-sm text-gray-600">{request.notes || 'Investor relations meeting request'}</p></div>
+                        <Badge variant="secondary">{request.status}</Badge>
+                      </div>
+                    ))}
+                    {interests.map((interest) => (
+                      <div key={interest.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/50 bg-white/60 p-4">
+                        <p className="font-medium text-gray-800">{interest.company}</p><Badge variant="secondary">{interest.status}</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </GlassyCard>
+              </div>
+
+              <Dialog open={meetingOpen} onOpenChange={setMeetingOpen}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Request an investor-relations meeting</DialogTitle>
+                    <DialogDescription>Save a preferred time locally for this demo. This does not book a calendar appointment.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-2"><Label htmlFor="meeting-date">Preferred date</Label><Input id="meeting-date" type="date" min={new Date().toISOString().slice(0, 10)} value={meetingDate} onChange={(event) => setMeetingDate(event.target.value)} /></div>
+                      <div className="space-y-2"><Label htmlFor="meeting-time">Preferred time</Label><Input id="meeting-time" type="time" value={meetingTime} onChange={(event) => setMeetingTime(event.target.value)} /></div>
+                    </div>
+                    <div className="space-y-2"><Label htmlFor="meeting-notes">Agenda (optional)</Label><Input id="meeting-notes" value={meetingNotes} onChange={(event) => setMeetingNotes(event.target.value)} placeholder="What would you like to discuss?" /></div>
+                    <Button onClick={handleMeetingRequest} disabled={meetingsLoading}>Save meeting request</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
 
@@ -412,7 +532,16 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
                     <p className="text-xs text-gray-500 mb-2">{report.type}</p>
                     <div className="flex items-center justify-between">
                       <p className="text-xs text-gray-400">{report.date}</p>
-                      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => notifyDemoAction('Investor report download')}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 text-xs"
+                        onClick={() => downloadDemoCsv(
+                          `${report.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-sample.csv`,
+                          ['Title', 'Date', 'Type', 'Status'],
+                          [[report.title, report.date, report.type, report.status]],
+                        )}
+                      >
                         <Download className="h-3 w-3 mr-1" />
                         Download
                       </Button>
@@ -450,15 +579,19 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
             <GlassyCard gradient="green" className="p-6">
               <h3 className="text-lg mb-4 text-gray-800">Quick Actions</h3>
               <div className="space-y-2">
-                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => notifyDemoAction('Investor statements')}>
+                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => downloadPortfolio('rudrants-investor-statement-sample.csv')}>
                   <FileText className="h-4 w-4 mr-2" />
                   View Statements
                 </Button>
-                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => notifyDemoAction('Portfolio analysis')}>
+                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => downloadPortfolio('rudrants-portfolio-analysis-sample.csv')}>
                   <TrendingUp className="h-4 w-4 mr-2" />
                   Portfolio Analysis
                 </Button>
-                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => notifyDemoAction('Tax document download')}>
+                <Button variant="outline" className="w-full justify-start border-purple-300 text-sm" size="sm" onClick={() => downloadDemoCsv(
+                  'rudrants-investor-tax-summary-sample.csv',
+                  ['Tax year', 'Document', 'Status', 'Data note'],
+                  [['2026', 'Investor distribution summary', 'Illustrative', 'Sample data only; not a tax document']],
+                )}>
                   <Download className="h-4 w-4 mr-2" />
                   Tax Documents
                 </Button>

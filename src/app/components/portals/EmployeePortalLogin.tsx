@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { Eye, EyeOff, LogIn, Building2, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Sparkles } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { toast } from 'sonner@2.0.3';
+import { BrandLogo } from '../BrandLogo';
+import { login as authenticate, type AuthSession } from '../../services/modules/authService';
 
 interface EmployeePortalLoginProps {
   onNavigate: (page: string) => void;
-  onLogin: (role: 'employee' | 'manager' | 'admin') => void;
+  onLogin: (session: AuthSession) => void;
 }
 
 export function EmployeePortalLogin({ onNavigate, onLogin }: EmployeePortalLoginProps) {
@@ -17,30 +19,30 @@ export function EmployeePortalLogin({ onNavigate, onLogin }: EmployeePortalLogin
     employeeId: '',
     password: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.employeeId || !formData.password) {
       toast.error('Please enter your credentials');
       return;
     }
 
-    // Demo credentials
-    if (formData.employeeId === 'admin' && formData.password === 'admin123') {
-      toast.success('Welcome back, Administrator!');
-      onLogin('admin');
-      onNavigate('employee-portal-admin');
-    } else if (formData.employeeId === 'manager' && formData.password === 'manager123') {
-      toast.success('Welcome back, Manager!');
-      onLogin('manager');
-      onNavigate('employee-portal-dashboard');
-    } else if (formData.employeeId === 'employee' && formData.password === 'emp123') {
-      toast.success('Welcome back!');
-      onLogin('employee');
-      onNavigate('employee-portal-dashboard');
-    } else {
-      toast.error('Invalid credentials. Try: employee/emp123 or manager/manager123 or admin/admin123');
+    setIsSubmitting(true);
+    try {
+      const response = await authenticate({ portal: 'employee', identifier: formData.employeeId, password: formData.password });
+      if (!response.success) {
+        toast.error(response.message);
+        return;
+      }
+      onLogin(response.data);
+      toast.success(`Welcome back, ${response.data.role === 'admin' ? 'Administrator' : response.data.role === 'manager' ? 'Manager' : 'Employee'}!`);
+      onNavigate(response.data.role === 'admin' ? 'employee-portal-admin' : 'employee-portal-dashboard');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to sign in. Please retry.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -57,12 +59,8 @@ export function EmployeePortalLogin({ onNavigate, onLogin }: EmployeePortalLogin
       <div className="w-full max-w-md relative z-10">
         <Card className="backdrop-blur-2xl bg-white/10 border border-white/20 shadow-2xl shadow-black/50">
           <CardHeader className="text-center space-y-6 pb-8">
-            <div className="flex items-center justify-center">
-              <div className="bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-xl border border-white/30 text-white px-8 py-5 rounded-2xl inline-flex items-center shadow-lg">
-                <Building2 className="h-7 w-7 mr-3" />
-                <span className="text-2xl font-semibold tracking-wide">Rudrants</span>
-                <Sparkles className="h-5 w-5 ml-2 text-yellow-300" />
-              </div>
+            <div className="flex items-center justify-center text-white">
+              <BrandLogo compact showName />
             </div>
             <div>
               <CardTitle className="text-3xl text-white mb-2">Employee Self Service</CardTitle>
@@ -114,12 +112,13 @@ export function EmployeePortalLogin({ onNavigate, onLogin }: EmployeePortalLogin
               </div>
 
               <Button 
-                type="submit" 
+                type="submit"
+                disabled={isSubmitting}
                 className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/50 border-0 h-12 text-base transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/60 hover:scale-[1.02]" 
                 size="lg"
               >
                 <LogIn className="mr-2 h-5 w-5" />
-                Sign In
+                {isSubmitting ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
 

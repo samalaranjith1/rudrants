@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft, Clock, Plus, Save, Calendar as CalendarIcon, Download, Upload } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
@@ -11,7 +11,40 @@ import { toast } from 'sonner@2.0.3';
 import { EmployeeSidebar } from './EmployeeSidebar';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
-import { notifyDemoAction } from '../portalDemo';
+import { downloadDemoCsv } from '../portalDemo';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+import { employeeTimesheetSeed, type TimesheetEntry } from '../../../services/mocks/employeeSeedData';
+
+function parseCsv(content: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let value = '';
+  let quoted = false;
+
+  for (let index = 0; index < content.length; index += 1) {
+    const character = content[index];
+    if (character === '"' && quoted && content[index + 1] === '"') {
+      value += '"';
+      index += 1;
+    } else if (character === '"') {
+      quoted = !quoted;
+    } else if (character === ',' && !quoted) {
+      row.push(value);
+      value = '';
+    } else if ((character === '\n' || character === '\r') && !quoted) {
+      if (character === '\r' && content[index + 1] === '\n') index += 1;
+      row.push(value);
+      if (row.some((cell) => cell.length > 0)) rows.push(row);
+      row = [];
+      value = '';
+    } else {
+      value += character;
+    }
+  }
+  row.push(value);
+  if (row.some((cell) => cell.length > 0)) rows.push(row);
+  return rows;
+}
 
 interface EmployeeTimesheetProps {
   onNavigate: (page: string) => void;
@@ -20,13 +53,8 @@ interface EmployeeTimesheetProps {
 
 export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: EmployeeTimesheetProps) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [entries, setEntries] = useState([
-    { id: 1, project: 'Cloud Migration', task: 'API Development', hours: 8, date: '2024-12-09', status: 'Approved' },
-    { id: 2, project: 'Mobile App', task: 'UI Design', hours: 6, date: '2024-12-09', status: 'Approved' },
-    { id: 3, project: 'Cloud Migration', task: 'Testing', hours: 7, date: '2024-12-10', status: 'Pending' },
-    { id: 4, project: 'Data Analytics', task: 'Dashboard Development', hours: 8, date: '2024-12-11', status: 'Pending' },
-    { id: 5, project: 'Mobile App', task: 'API Integration', hours: 6.5, date: '2024-12-12', status: 'Pending' },
-  ]);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const { records: entries, updateRecords: updateEntries } = usePortalCollection<TimesheetEntry>('employee', 'timesheets', employeeTimesheetSeed);
 
   const [newEntry, setNewEntry] = useState({
     project: '',
@@ -35,14 +63,14 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
   });
 
   const weeklyHours = [
-    { day: 'Mon', date: 'Dec 9', hours: 8 },
-    { day: 'Tue', date: 'Dec 10', hours: 7 },
-    { day: 'Wed', date: 'Dec 11', hours: 8 },
-    { day: 'Thu', date: 'Dec 12', hours: 6.5 },
-    { day: 'Fri', date: 'Dec 13', hours: 0 },
+    { day: 'Mon', date: 'Dec 21', hours: 8 },
+    { day: 'Tue', date: 'Dec 22', hours: 8 },
+    { day: 'Wed', date: 'Dec 23', hours: 8 },
+    { day: 'Thu', date: 'Dec 24', hours: 8.5 },
+    { day: 'Fri', date: 'Dec 25', hours: 0 },
   ];
 
-  const handleAddEntry = () => {
+  const handleAddEntry = async () => {
     if (!newEntry.project || !newEntry.task || !newEntry.hours) {
       toast.error('Please fill in all fields');
       return;
@@ -55,7 +83,7 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
     }
 
     const date = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
-    setEntries((current) => [
+    const saved = await updateEntries((current) => [
       ...current,
       {
         id: Math.max(0, ...current.map((entry) => entry.id)) + 1,
@@ -65,22 +93,57 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
         status: 'Pending',
       },
     ]);
+    if (!saved) return;
 
     setNewEntry({ project: '', task: '', hours: '' });
-    toast.info('Demo only: entry added to this page session. It was not submitted or saved.');
+    toast.success('Time entry saved in this browser.');
   };
 
-  const handleSubmitTimesheet = () => {
+  const handleSubmitTimesheet = async () => {
     const pendingCount = entries.filter((entry) => entry.status === 'Pending').length;
     if (pendingCount === 0) {
       toast.info('There are no pending entries to submit.');
       return;
     }
 
-    setEntries((current) => current.map((entry) => (
-      entry.status === 'Pending' ? { ...entry, status: 'Submitted (Demo)' } : entry
+    const saved = await updateEntries((current) => current.map((entry) => (
+      entry.status === 'Pending' ? { ...entry, status: 'Submitted' } : entry
     )));
-    toast.info(`Demo only: ${pendingCount} entries marked submitted in this page session. Nothing was sent or saved.`);
+    if (saved) toast.success(`${pendingCount} time entries submitted in this browser.`);
+  };
+
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    try {
+      const rows = parseCsv(await file.text());
+      const expectedHeaders = ['Project', 'Task', 'Hours', 'Date', 'Status'];
+      if (rows[0]?.join('|') !== expectedHeaders.join('|')) {
+        toast.error('Choose a timesheet CSV exported from this portal.');
+        return;
+      }
+      const imported = rows.slice(1).map((row, index): TimesheetEntry | null => {
+        const hours = Number(row[2]);
+        const status = row[4];
+        if (!row[0]?.trim() || !row[1]?.trim() || !Number.isFinite(hours) || hours <= 0 || hours > 24
+          || !/^\d{4}-\d{2}-\d{2}$/.test(row[3] ?? '')
+          || !['Pending', 'Submitted', 'Approved'].includes(status ?? '')) {
+          return null;
+        }
+        return { id: Date.now() + index, project: row[0], task: row[1], hours, date: row[3], status: status as TimesheetEntry['status'] };
+      });
+      if (imported.some((entry) => entry === null)) {
+        toast.error('The CSV contains an invalid timesheet row. No rows were imported.');
+        return;
+      }
+      const importedEntries = imported.filter((entry): entry is TimesheetEntry => entry !== null);
+      const saved = await updateEntries((current) => [...importedEntries, ...current]);
+      if (saved) toast.success(`${importedEntries.length} time entries imported and saved in this browser.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to import this timesheet file.');
+    }
   };
 
   const totalHours = entries.reduce((sum, e) => sum + e.hours, 0);
@@ -100,15 +163,20 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
               </Button>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Timesheet export')}>
+              <Button variant="outline" size="sm" onClick={() => downloadDemoCsv(
+                'employee-timesheet.csv',
+                ['Project', 'Task', 'Hours', 'Date', 'Status'],
+                entries.map((entry) => [entry.project, entry.task, entry.hours, entry.date, entry.status]),
+              )}>
                 <Download className="h-4 w-4 mr-2" />
                 Export
               </Button>
-              <Button variant="outline" size="sm" onClick={() => notifyDemoAction('Timesheet import')}>
+              <input ref={importInputRef} type="file" accept=".csv,text/csv" className="sr-only" onChange={(event) => void handleImport(event)} />
+              <Button variant="outline" size="sm" onClick={() => importInputRef.current?.click()}>
                 <Upload className="h-4 w-4 mr-2" />
                 Import
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" size="sm" onClick={handleSubmitTimesheet}>
+              <Button className="bg-blue-600 hover:bg-blue-700" size="sm" onClick={() => void handleSubmitTimesheet()}>
                 <Save className="h-4 w-4 mr-2" />
                 Submit Timesheet
               </Button>
@@ -183,7 +251,7 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
                 <Card>
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <CardTitle>Week 50: Dec 9 - Dec 13, 2024</CardTitle>
+                      <CardTitle>Week 52: Dec 21 - Dec 27, 2026</CardTitle>
                       <Badge variant="secondary">In Progress</Badge>
                     </div>
                   </CardHeader>
@@ -311,7 +379,7 @@ export function EmployeeTimesheet({ onNavigate, userRole = 'employee' }: Employe
                           />
                         </div>
 
-                        <Button onClick={handleAddEntry} className="w-full bg-blue-600 hover:bg-blue-700">
+                        <Button onClick={() => void handleAddEntry()} className="w-full bg-blue-600 hover:bg-blue-700">
                           <Plus className="mr-2 h-5 w-5" />
                           Add Entry
                         </Button>

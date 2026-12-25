@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { 
   Users, UserPlus, Calendar, Clock, DollarSign, TrendingUp,
   Settings, LogOut, FileText, Award, AlertCircle, CheckCircle
@@ -8,8 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { BrandLogo } from '../../BrandLogo';
-import { notifyDemoAction } from '../portalDemo';
 import { toast } from 'sonner@2.0.3';
+import { usePortalCollection } from '../../../hooks/usePortalCollection';
+import { employeeApprovalSeed, type EmployeeApproval } from '../../../services/mocks/employeeSeedData';
+import { DemoResetButton } from '../DemoResetButton';
+import { DemoPreferencesButton } from '../DemoPreferencesButton';
 
 interface AdminDashboardProps {
   onNavigate: (page: string) => void;
@@ -24,12 +26,8 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
     { label: 'Monthly Payroll', value: '$1.2M', icon: DollarSign, change: '+8%', color: 'text-purple-600' },
   ];
 
-  const [pendingApprovals, setPendingApprovals] = useState([
-    { employee: 'Sarah Johnson', type: 'Leave Request', details: 'Vacation: Dec 20-27', priority: 'Normal' },
-    { employee: 'Michael Chen', type: 'Timesheet', details: 'Week ending Nov 1', priority: 'High' },
-    { employee: 'Emily Rodriguez', type: 'Expense', details: 'Travel expenses: $1,250', priority: 'High' },
-    { employee: 'David Patel', type: 'Leave Request', details: 'Sick Leave: Nov 10-11', priority: 'Normal' },
-  ]);
+  const { records: approvalRecords, updateRecords: updateApprovals } = usePortalCollection<EmployeeApproval>('employee', 'team-approvals', employeeApprovalSeed);
+  const pendingApprovals = approvalRecords.filter((approval) => approval.status === 'Pending');
 
   const recentActivities = [
     { action: 'New employee onboarded', user: 'Jessica Smith', time: '2 hours ago' },
@@ -52,20 +50,22 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
     onNavigate('home');
   };
 
-  const handleApproval = (employee: string, decision: 'approved' | 'rejected') => {
-    setPendingApprovals((current) => current.filter((approval) => approval.employee !== employee));
-    toast.info(`Demo only: approval ${decision} in this page session. No records were changed.`);
+  const handleApproval = async (id: string, decision: 'Approved' | 'Declined') => {
+    const saved = await updateApprovals((current) => current.map((approval) => (
+      approval.id === id ? { ...approval, status: decision } : approval
+    )));
+    if (saved) toast.success(`Request ${decision.toLowerCase()} and saved in this browser.`);
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-40">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <div className="bg-white border border-gray-200 px-2 py-1 rounded mr-4">
-                <BrandLogo compact />
+                <BrandLogo compact showName />
               </div>
               <h1>Admin Dashboard</h1>
             </div>
@@ -76,9 +76,12 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
               >
                 Employee View
               </Button>
-              <Button variant="ghost" size="icon" aria-label="Admin settings" onClick={() => notifyDemoAction('Admin settings')}>
-                <Settings className="h-5 w-5" />
-              </Button>
+              <DemoResetButton />
+              <DemoPreferencesButton portal="employee" trigger={
+                <Button variant="ghost" size="icon" aria-label="Admin settings">
+                  <Settings className="h-5 w-5" />
+                </Button>
+              } />
               <Button variant="ghost" onClick={handleLogout}>
                 <LogOut className="h-5 w-5 mr-2" />
                 Logout
@@ -178,17 +181,17 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {pendingApprovals.map((approval, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                {pendingApprovals.map((approval) => (
+                  <div key={approval.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p>{approval.employee}</p>
-                      <p className="text-sm text-gray-600">{approval.type}: {approval.details}</p>
+                <p>{approval.name}</p>
+                <p className="text-sm text-gray-600">{approval.request}</p>
                     </div>
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="text-green-600" aria-label={`Approve ${approval.employee} request`} onClick={() => handleApproval(approval.employee, 'approved')}>
+                <Button size="sm" variant="outline" className="text-green-600" aria-label={`Approve ${approval.name} request`} onClick={() => handleApproval(approval.id, 'Approved')}>
                         <CheckCircle className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="outline" className="text-red-600" aria-label={`Reject ${approval.employee} request`} onClick={() => handleApproval(approval.employee, 'rejected')}>
+                <Button size="sm" variant="outline" className="text-red-600" aria-label={`Reject ${approval.name} request`} onClick={() => handleApproval(approval.id, 'Declined')}>
                         <AlertCircle className="h-4 w-4" />
                       </Button>
                     </div>

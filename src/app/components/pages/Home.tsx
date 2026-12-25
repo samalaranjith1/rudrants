@@ -101,7 +101,7 @@ export function Home({ onNavigate }: HomeProps) {
                 <Button
                   onClick={() => onNavigate('about')}
                   variant="outline"
-                  className="border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm"
+                  className="border-2 border-white bg-transparent text-white hover:bg-white/10 backdrop-blur-sm"
                   size="lg"
                 >
                   Learn More
@@ -597,7 +597,7 @@ export function Home({ onNavigate }: HomeProps) {
                 <Button
                   onClick={() => onNavigate('contact')}
                   variant="outline"
-                  className="border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm"
+                  className="border-2 border-white bg-transparent text-white hover:bg-white/10 backdrop-blur-sm"
                   size="lg"
                 >
                   Contact Us

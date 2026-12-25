@@ -258,10 +258,10 @@ export function Careers({ onNavigate }: CareersProps) {
                       </div>
                     </div>
                     <Button
-                      onClick={() => onNavigate('contact')}
+                      onClick={() => onNavigate('jobseeker-portal-login')}
                       className="bg-blue-600 hover:bg-blue-700"
                     >
-                      Ask About This Role <ArrowRight className="ml-2 h-4 w-4" />
+                      Apply in Job Seeker Portal <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </div>
                 </CardContent>
@@ -282,14 +282,14 @@ export function Careers({ onNavigate }: CareersProps) {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="mb-6">Don't See the Right Role?</h2>
           <p className="mb-8 text-blue-100">
-            Contact our team about future opportunities. The application workflow is not connected yet.
+            Sign in to the Job Seeker Portal to search roles, save positions, and track your applications.
           </p>
           <Button
-            onClick={() => onNavigate('contact')}
+            onClick={() => onNavigate('jobseeker-portal-login')}
             className="bg-white text-blue-600 hover:bg-blue-50"
             size="lg"
           >
-            Get in Touch
+            Open Job Seeker Portal
           </Button>
         </div>
       </section>

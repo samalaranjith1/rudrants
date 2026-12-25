@@ -231,7 +231,7 @@ export function WebsiteDevelopmentPage({ onNavigate }: WebsiteDevelopmentPagePro
                 <Button
                   onClick={() => onNavigate('contact')}
                   variant="outline"
-                  className="border-white text-white hover:bg-white/10"
+                  className="border-white bg-transparent text-white hover:bg-white/10"
                   size="lg"
                 >
                   View Portfolio
@@ -508,7 +508,7 @@ export function WebsiteDevelopmentPage({ onNavigate }: WebsiteDevelopmentPagePro
             <Button
               onClick={() => onNavigate('contact')}
               variant="outline"
-              className="border-white text-white hover:bg-white/10"
+              className="border-white bg-transparent text-white hover:bg-white/10"
               size="lg"
             >
               Schedule a Consultation

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { HashRouter, useLocation, useNavigate } from 'react-router';
 import { Toaster } from './components/ui/sonner';
 import { Button } from './components/ui/button';
+import { toast } from 'sonner@2.0.3';
 import { Navigation } from './components/Navigation';
 import { Footer } from './components/Footer';
 import { FloatingPortalButtons } from './components/FloatingPortalButtons';
@@ -35,6 +36,17 @@ import { ClientProjects } from './components/portals/client/ClientProjects';
 import { ClientInvoices } from './components/portals/client/ClientInvoices';
 import { ClientTickets } from './components/portals/client/ClientTickets';
 import { ClientDocuments } from './components/portals/client/ClientDocuments';
+import {
+  ClientChangeRequests,
+  ClientContracts,
+  ClientHelpCenter,
+  ClientMessages,
+  ClientProfileSettings,
+  ClientProposals,
+  ClientReports,
+  ClientServiceCatalog,
+} from './components/portals/client/ClientWorkspaceModules';
+import { ClientPortalLayout } from './components/portals/client/ClientPortalLayout';
 import { JobSeekerPortalLogin } from './components/portals/JobSeekerPortalLogin';
 import { JobSeekerDashboard } from './components/portals/jobseeker/JobSeekerDashboard';
 import { InvestorPortalLogin } from './components/portals/InvestorPortalLogin';
@@ -43,6 +55,9 @@ import { HRPortalLogin } from './components/portals/HRPortalLogin';
 import { HRDashboard } from './components/portals/hr/HRDashboard';
 import { CompanyPortalLogin } from './components/portals/CompanyPortalLogin';
 import { CompanyDashboard } from './components/portals/company/CompanyDashboard';
+import { CompanyPortalLayout } from './components/portals/company/CompanyPortalLayout';
+import { CompanyPortalModule } from './components/portals/company/CompanyPortalModule';
+import { getSession, logout as logoutSession, type AuthSession, type EmployeeRole, type PortalId } from './services/modules/authService';
 
 const supplementalIndustryPages: Record<string, {
   title: string;
@@ -119,17 +134,36 @@ function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
   const currentPage = location.pathname.replace(/^\/+|\/+$/g, '') || 'home';
-  const [isEmployeeLoggedIn, setIsEmployeeLoggedIn] = useState(false);
-  const [isClientLoggedIn, setIsClientLoggedIn] = useState(false);
-  const [isJobSeekerLoggedIn, setIsJobSeekerLoggedIn] = useState(false);
-  const [isInvestorLoggedIn, setIsInvestorLoggedIn] = useState(false);
-  const [isHRLoggedIn, setIsHRLoggedIn] = useState(false);
-  const [isCompanyLoggedIn, setIsCompanyLoggedIn] = useState(false);
-  const [employeeRole, setEmployeeRole] = useState<'employee' | 'manager' | 'admin'>('employee');
+  const [authState, setAuthState] = useState<{ session: AuthSession | null; error: string | null }>(() => {
+    try {
+      return { session: getSession(), error: null };
+    } catch (error) {
+      return {
+        session: null,
+        error: error instanceof Error ? error.message : 'Unable to restore the demo session.',
+      };
+    }
+  });
+  const authSession = authState.session;
+  const isEmployeeLoggedIn = authSession?.portal === 'employee';
+  const isClientLoggedIn = authSession?.portal === 'client';
+  const isJobSeekerLoggedIn = authSession?.portal === 'jobseeker';
+  const isInvestorLoggedIn = authSession?.portal === 'investor';
+  const isHRLoggedIn = authSession?.portal === 'hr';
+  const isCompanyLoggedIn = authSession?.portal === 'company';
+  const employeeRole: EmployeeRole = authSession?.portal === 'employee'
+    && (authSession.role === 'employee' || authSession.role === 'manager' || authSession.role === 'admin')
+    ? authSession.role
+    : 'employee';
 
   const handleNavigate = (page: string) => {
     navigate(page === 'home' ? '/' : `/${page}`);
     window.scrollTo(0, 0);
+  };
+
+  const createLoginNavigation = (dashboardPage: string, loginPage: string) => (page: string) => {
+    const hasDeepLink = currentPage !== dashboardPage && currentPage !== loginPage;
+    handleNavigate(page === dashboardPage && hasDeepLink ? currentPage : page);
   };
 
   useEffect(() => {
@@ -139,54 +173,17 @@ function AppContent() {
       : `${currentPage.replace(/-/g, ' ')} | Rudrants`;
   }, [currentPage]);
 
-  const handleEmployeeLogin = (role: 'employee' | 'manager' | 'admin') => {
-    setIsEmployeeLoggedIn(true);
-    setEmployeeRole(role);
+  const handleLogin = (session: AuthSession) => {
+    setAuthState({ session, error: null });
   };
 
-  const handleEmployeeLogout = () => {
-    setIsEmployeeLoggedIn(false);
-    setEmployeeRole('employee');
-  };
-
-  const handleClientLogin = () => {
-    setIsClientLoggedIn(true);
-  };
-
-  const handleClientLogout = () => {
-    setIsClientLoggedIn(false);
-  };
-
-  const handleJobSeekerLogin = () => {
-    setIsJobSeekerLoggedIn(true);
-  };
-
-  const handleJobSeekerLogout = () => {
-    setIsJobSeekerLoggedIn(false);
-  };
-
-  const handleInvestorLogin = () => {
-    setIsInvestorLoggedIn(true);
-  };
-
-  const handleInvestorLogout = () => {
-    setIsInvestorLoggedIn(false);
-  };
-
-  const handleHRLogin = () => {
-    setIsHRLoggedIn(true);
-  };
-
-  const handleHRLogout = () => {
-    setIsHRLoggedIn(false);
-  };
-
-  const handleCompanyLogin = () => {
-    setIsCompanyLoggedIn(true);
-  };
-
-  const handleCompanyLogout = () => {
-    setIsCompanyLoggedIn(false);
+  const handleLogout = (portal: PortalId) => {
+    const response = logoutSession(portal);
+    if (!response.success) {
+      toast.error(response.message);
+      return;
+    }
+    setAuthState({ session: null, error: null });
   };
 
   const renderPage = () => {
@@ -195,15 +192,22 @@ function AppContent() {
       currentPage !== 'employee-portal-login' &&
       !isEmployeeLoggedIn
     ) {
-      return <EmployeePortalLogin onNavigate={handleNavigate} onLogin={handleEmployeeLogin} />;
+      return <EmployeePortalLogin onNavigate={createLoginNavigation('employee-portal-dashboard', 'employee-portal-login')} onLogin={handleLogin} />;
     }
 
     if (currentPage.startsWith('admin-') && !isEmployeeLoggedIn) {
-      return <EmployeePortalLogin onNavigate={handleNavigate} onLogin={handleEmployeeLogin} />;
+      return <EmployeePortalLogin onNavigate={createLoginNavigation('employee-portal-dashboard', 'employee-portal-login')} onLogin={handleLogin} />;
     }
 
     if (currentPage.startsWith('admin-') && employeeRole !== 'admin') {
-      return <EmployeeDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} userRole={employeeRole} />;
+      return <EmployeeDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('employee')} userRole={employeeRole} />;
+    }
+
+    if (
+      ['employee-team', 'employee-approvals'].includes(currentPage) &&
+      employeeRole === 'employee'
+    ) {
+      return <EmployeeDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('employee')} userRole={employeeRole} />;
     }
 
     if (
@@ -211,7 +215,7 @@ function AppContent() {
       currentPage !== 'client-portal-login' &&
       !isClientLoggedIn
     ) {
-      return <ClientPortalLogin onNavigate={handleNavigate} onLogin={handleClientLogin} />;
+      return <ClientPortalLogin onNavigate={createLoginNavigation('client-portal-dashboard', 'client-portal-login')} onLogin={handleLogin} />;
     }
 
     if (
@@ -219,7 +223,7 @@ function AppContent() {
       currentPage !== 'jobseeker-portal-login' &&
       !isJobSeekerLoggedIn
     ) {
-      return <JobSeekerPortalLogin onNavigate={handleNavigate} onLogin={handleJobSeekerLogin} />;
+      return <JobSeekerPortalLogin onNavigate={createLoginNavigation('jobseeker-portal-dashboard', 'jobseeker-portal-login')} onLogin={handleLogin} />;
     }
 
     if (
@@ -227,7 +231,7 @@ function AppContent() {
       currentPage !== 'investor-portal-login' &&
       !isInvestorLoggedIn
     ) {
-      return <InvestorPortalLogin onNavigate={handleNavigate} onLogin={handleInvestorLogin} />;
+      return <InvestorPortalLogin onNavigate={createLoginNavigation('investor-portal-dashboard', 'investor-portal-login')} onLogin={handleLogin} />;
     }
 
     if (
@@ -235,7 +239,7 @@ function AppContent() {
       currentPage !== 'hr-portal-login' &&
       !isHRLoggedIn
     ) {
-      return <HRPortalLogin onNavigate={handleNavigate} onLogin={handleHRLogin} />;
+      return <HRPortalLogin onNavigate={createLoginNavigation('hr-portal-dashboard', 'hr-portal-login')} onLogin={handleLogin} />;
     }
 
     if (
@@ -243,7 +247,7 @@ function AppContent() {
       currentPage !== 'company-portal-login' &&
       !isCompanyLoggedIn
     ) {
-      return <CompanyPortalLogin onNavigate={handleNavigate} onLogin={handleCompanyLogin} />;
+      return <CompanyPortalLogin onNavigate={createLoginNavigation('company-portal-dashboard', 'company-portal-login')} onLogin={handleLogin} />;
     }
 
     switch (currentPage) {
@@ -925,16 +929,16 @@ function AppContent() {
       
       // Employee Portal Routes
       case 'employee-portal-login':
-        return <EmployeePortalLogin onNavigate={handleNavigate} onLogin={handleEmployeeLogin} />;
+        return <EmployeePortalLogin onNavigate={handleNavigate} onLogin={handleLogin} />;
       
       case 'employee-portal-dashboard':
-        return <EmployeeDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} userRole={employeeRole} />;
+        return <EmployeeDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('employee')} userRole={employeeRole} />;
       
       case 'employee-portal-admin':
         if (employeeRole !== 'admin') {
-          return <EmployeeDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} userRole={employeeRole} />;
+          return <EmployeeDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('employee')} userRole={employeeRole} />;
         }
-        return <AdminDashboard onNavigate={handleNavigate} onLogout={handleEmployeeLogout} />;
+        return <AdminDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('employee')} />;
       
       case 'employee-timesheet':
         return <EmployeeTimesheet onNavigate={handleNavigate} userRole={employeeRole} />;
@@ -1027,10 +1031,10 @@ function AppContent() {
       
       // Client Portal Routes
       case 'client-portal-login':
-        return <ClientPortalLogin onNavigate={handleNavigate} onLogin={handleClientLogin} />;
+        return <ClientPortalLogin onNavigate={handleNavigate} onLogin={handleLogin} />;
       
       case 'client-portal-dashboard':
-        return <ClientDashboard onNavigate={handleNavigate} onLogout={handleClientLogout} />;
+        return <ClientDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('client')} />;
       
       case 'client-portal-projects':
         return <ClientProjects onNavigate={handleNavigate} />;
@@ -1043,34 +1047,95 @@ function AppContent() {
       
       case 'client-portal-documents':
         return <ClientDocuments onNavigate={handleNavigate} />;
+
+      case 'client-portal-profile':
+        return <ClientProfileSettings onNavigate={handleNavigate} />;
+
+      case 'client-portal-services':
+        return <ClientServiceCatalog onNavigate={handleNavigate} />;
+
+      case 'client-portal-proposals':
+        return <ClientProposals onNavigate={handleNavigate} />;
+
+      case 'client-portal-contracts':
+        return <ClientContracts onNavigate={handleNavigate} />;
+
+      case 'client-portal-messages':
+        return <ClientMessages onNavigate={handleNavigate} />;
+
+      case 'client-portal-changes':
+        return <ClientChangeRequests onNavigate={handleNavigate} />;
+
+      case 'client-portal-reports':
+        return <ClientReports onNavigate={handleNavigate} />;
+
+      case 'client-portal-help':
+        return <ClientHelpCenter onNavigate={handleNavigate} />;
       
       // Job Seeker Portal Routes
       case 'jobseeker-portal-login':
-        return <JobSeekerPortalLogin onNavigate={handleNavigate} onLogin={handleJobSeekerLogin} />;
+        return <JobSeekerPortalLogin onNavigate={handleNavigate} onLogin={handleLogin} />;
       
       case 'jobseeker-portal-dashboard':
-        return <JobSeekerDashboard onNavigate={handleNavigate} onLogout={handleJobSeekerLogout} />;
+        return <JobSeekerDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('jobseeker')} />;
       
       // Investor Portal Routes
       case 'investor-portal-login':
-        return <InvestorPortalLogin onNavigate={handleNavigate} onLogin={handleInvestorLogin} />;
+        return <InvestorPortalLogin onNavigate={handleNavigate} onLogin={handleLogin} />;
       
       case 'investor-portal-dashboard':
-        return <InvestorDashboard onNavigate={handleNavigate} onLogout={handleInvestorLogout} />;
+        return <InvestorDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('investor')} />;
       
       // HR Portal Routes
       case 'hr-portal-login':
-        return <HRPortalLogin onNavigate={handleNavigate} onLogin={handleHRLogin} />;
+        return <HRPortalLogin onNavigate={handleNavigate} onLogin={handleLogin} />;
       
       case 'hr-portal-dashboard':
-        return <HRDashboard onNavigate={handleNavigate} onLogout={handleHRLogout} />;
+        return <HRDashboard onNavigate={handleNavigate} onLogout={() => handleLogout('hr')} />;
       
       // Company Portal Routes
       case 'company-portal-login':
-        return <CompanyPortalLogin onNavigate={handleNavigate} onLogin={handleCompanyLogin} />;
+        return <CompanyPortalLogin onNavigate={handleNavigate} onLogin={handleLogin} />;
       
       case 'company-portal-dashboard':
-        return <CompanyDashboard onNavigate={handleNavigate} onLogout={handleCompanyLogout} />;
+        return <CompanyDashboard onNavigate={handleNavigate} />;
+
+      case 'company-portal-crm':
+        return <CompanyPortalModule key="crm" moduleId="crm" onNavigate={handleNavigate} />;
+      case 'company-portal-sales':
+        return <CompanyPortalModule key="sales" moduleId="sales" onNavigate={handleNavigate} />;
+      case 'company-portal-projects':
+        return <CompanyPortalModule key="projects" moduleId="projects" onNavigate={handleNavigate} />;
+      case 'company-portal-employees':
+        return <CompanyPortalModule key="employees" moduleId="employees" onNavigate={handleNavigate} />;
+      case 'company-portal-recruitment':
+        return <CompanyPortalModule key="recruitment" moduleId="recruitment" onNavigate={handleNavigate} />;
+      case 'company-portal-finance':
+        return <CompanyPortalModule key="finance" moduleId="finance" onNavigate={handleNavigate} />;
+      case 'company-portal-contracts':
+        return <CompanyPortalModule key="contracts" moduleId="contracts" onNavigate={handleNavigate} />;
+      case 'company-portal-resources':
+        return <CompanyPortalModule key="resources" moduleId="resources" onNavigate={handleNavigate} />;
+      case 'company-portal-support':
+        return <CompanyPortalModule key="support" moduleId="support" onNavigate={handleNavigate} />;
+      case 'company-portal-vendors':
+        return <CompanyPortalModule key="vendors" moduleId="vendors" onNavigate={handleNavigate} />;
+      case 'company-portal-analytics':
+        return <CompanyPortalModule key="analytics" moduleId="analytics" onNavigate={handleNavigate} />;
+      case 'company-portal-marketing':
+        return <CompanyPortalModule key="marketing" moduleId="marketing" onNavigate={handleNavigate} />;
+      case 'company-portal-knowledge':
+        return <CompanyPortalModule key="knowledge" moduleId="knowledge" onNavigate={handleNavigate} />;
+      case 'company-portal-approvals':
+        return <CompanyPortalModule key="approvals" moduleId="approvals" onNavigate={handleNavigate} />;
+      case 'company-portal-organization':
+        return <CompanyPortalModule key="organization" moduleId="organization" onNavigate={handleNavigate} />;
+      case 'company-portal-notifications':
+        return <CompanyPortalModule key="notifications" moduleId="notifications" onNavigate={handleNavigate} />;
+      case 'company-portal-assistant':
+        return <CompanyPortalModule key="assistant" moduleId="assistant" onNavigate={handleNavigate} />;
+      case 'company-portal-integrations':
+        return <CompanyPortalModule key="integrations" moduleId="integrations" onNavigate={handleNavigate} />;
       
       default:
         return (
@@ -1086,19 +1151,54 @@ function AppContent() {
   // Check if we're on a portal page
   const isPortalPage = currentPage.includes('portal') || currentPage.includes('employee-') || currentPage.includes('admin-') || currentPage.includes('jobseeker-') || currentPage.includes('investor-') || currentPage.includes('hr-') || currentPage.includes('company-');
   const showFloatingButtons = !isPortalPage;
+  const renderedPage = renderPage();
+  const shouldShowClientNavigation = isClientLoggedIn
+    && currentPage.startsWith('client-portal-')
+    && currentPage !== 'client-portal-login'
+    && currentPage !== 'client-portal-dashboard';
+  const clientPortalPage = shouldShowClientNavigation
+    ? (
+      <ClientPortalLayout
+        currentPage={currentPage}
+        onNavigate={handleNavigate}
+        onLogout={() => { handleLogout('client'); handleNavigate('home'); }}
+      >
+        {renderedPage}
+      </ClientPortalLayout>
+    )
+    : renderedPage;
+  const shouldShowCompanyNavigation = isCompanyLoggedIn
+    && currentPage.startsWith('company-portal-')
+    && currentPage !== 'company-portal-login';
+  const companyPortalPage = shouldShowCompanyNavigation
+    ? (
+      <CompanyPortalLayout
+        currentPage={currentPage}
+        onNavigate={handleNavigate}
+        onLogout={() => { handleLogout('company'); handleNavigate('home'); }}
+      >
+        {clientPortalPage}
+      </CompanyPortalLayout>
+    )
+    : clientPortalPage;
 
   return (
     <div className="min-h-screen bg-white">
       {!isPortalPage && <Navigation currentPage={currentPage} onNavigate={handleNavigate} />}
       {isPortalPage && (
-        <div className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900" role="status">
-          Portal demo: sign-in, records, and workflows are simulated. Changes are not sent or saved. Do not enter real credentials.
+        <div className={`px-4 py-2 text-center text-xs ${shouldShowCompanyNavigation ? 'border-b border-amber-300/10 bg-[#120f0a] text-amber-200/80' : 'bg-amber-50 text-amber-900'}`} role="status">
+          Portal demo: sign-in and workflows are simulated. Demo changes are saved only in this browser, not sent to Rudrants. Do not enter real credentials.
         </div>
       )}
-      <main className={!isPortalPage ? 'pt-16 md:pt-20' : ''}>{renderPage()}</main>
+      {authState.error && (
+        <div className="bg-red-50 px-4 py-2 text-center text-sm text-red-800" role="alert">
+          Could not restore the saved demo session: {authState.error} Sign in again to replace it.
+        </div>
+      )}
+      <main className={!isPortalPage ? 'pt-16 md:pt-20' : ''}>{companyPortalPage}</main>
       {!isPortalPage && <Footer onNavigate={handleNavigate} />}
       {showFloatingButtons && <FloatingPortalButtons onNavigate={handleNavigate} />}
-      <Toaster />
+      <Toaster position="top-left" duration={2500} toastOptions={{ style: { pointerEvents: 'none' } }} />
     </div>
   );
 }

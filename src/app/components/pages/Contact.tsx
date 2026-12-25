@@ -8,12 +8,15 @@ import { Card, CardContent } from '../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { toast } from 'sonner@2.0.3';
 import { SampleContentNotice } from '../SampleContentNotice';
+import { submitContactMessage } from '../../services/modules/inquiryService';
 
 interface ContactProps {
   onNavigate: (page: string) => void;
 }
 
 export function Contact({ onNavigate }: ContactProps) {
+  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -25,10 +28,12 @@ export function Contact({ onNavigate }: ContactProps) {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    setSubmitted(false);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitted || isSubmitting) return;
     
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       toast.error('Please fill in all required fields');
@@ -40,7 +45,20 @@ export function Contact({ onNavigate }: ContactProps) {
       return;
     }
 
-    toast.info('Demo only: your message was not sent or saved.');
+    setIsSubmitting(true);
+    try {
+      const response = await submitContactMessage(formData);
+      if (!response.success) {
+        toast.error(response.message);
+        return;
+      }
+      setSubmitted(true);
+      toast.success('Message saved in this browser.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to save your message.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const offices = [
@@ -91,7 +109,7 @@ export function Contact({ onNavigate }: ContactProps) {
               <h2 className="mb-6">Send Us a Message</h2>
               <div className="mb-6">
                 <SampleContentNotice>
-                  This contact form is a prototype and does not send or store messages.
+                  Messages are saved in this browser for the demo and are not emailed or sent to Rudrants.
                 </SampleContentNotice>
               </div>
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -168,9 +186,10 @@ export function Contact({ onNavigate }: ContactProps) {
                   />
                 </div>
 
-                <Button type="submit" className="bg-blue-600 hover:bg-blue-700 w-full" size="lg">
-                  Preview Message (Not Sent) <Send className="ml-2 h-5 w-5" />
+                <Button type="submit" disabled={submitted || isSubmitting} className="bg-blue-600 hover:bg-blue-700 w-full" size="lg">
+                  {submitted ? 'Message Saved' : isSubmitting ? 'Saving Message…' : 'Save Message'} <Send className="ml-2 h-5 w-5" />
                 </Button>
+                {submitted && <p className="text-sm text-green-700" role="status">Your message is saved in this browser&apos;s demo inbox.</p>}
               </form>
             </div>
 

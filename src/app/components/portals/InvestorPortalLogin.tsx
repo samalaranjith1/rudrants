@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { Eye, EyeOff, LogIn, Building2, Sparkles, TrendingUp } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Sparkles, TrendingUp } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { toast } from 'sonner@2.0.3';
 import { motion } from 'motion/react';
+import { BrandLogo } from '../BrandLogo';
+import { login as authenticate, type AuthSession } from '../../services/modules/authService';
 
 interface InvestorPortalLoginProps {
   onNavigate: (page: string) => void;
-  onLogin: () => void;
+  onLogin: (session: AuthSession) => void;
 }
 
 export function InvestorPortalLogin({ onNavigate, onLogin }: InvestorPortalLoginProps) {
@@ -18,22 +20,30 @@ export function InvestorPortalLogin({ onNavigate, onLogin }: InvestorPortalLogin
     email: '',
     password: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.email || !formData.password) {
       toast.error('Please enter your credentials');
       return;
     }
 
-    // Demo credentials
-    if (formData.email === 'investor@example.com' && formData.password === 'invest123') {
+    setIsSubmitting(true);
+    try {
+      const response = await authenticate({ portal: 'investor', identifier: formData.email, password: formData.password });
+      if (!response.success) {
+        toast.error(response.message);
+        return;
+      }
+      onLogin(response.data);
       toast.success('Welcome to the Investor Portal!');
-      onLogin();
       onNavigate('investor-portal-dashboard');
-    } else {
-      toast.error('Invalid credentials. Try: investor@example.com / invest123');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to sign in. Please retry.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -55,12 +65,8 @@ export function InvestorPortalLogin({ onNavigate, onLogin }: InvestorPortalLogin
       >
         <Card className="backdrop-blur-2xl bg-white/10 border border-white/20 shadow-2xl shadow-black/50">
           <CardHeader className="text-center space-y-6 pb-8">
-            <div className="flex items-center justify-center">
-              <div className="bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-xl border border-white/30 text-white px-8 py-5 rounded-2xl inline-flex items-center shadow-lg">
-                <Building2 className="h-7 w-7 mr-3" />
-                <span className="text-2xl font-semibold tracking-wide">Rudrants</span>
-                <Sparkles className="h-5 w-5 ml-2 text-purple-300" />
-              </div>
+            <div className="flex items-center justify-center text-white">
+              <BrandLogo compact showName />
             </div>
             <div>
               <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500/30 to-indigo-500/30 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full mb-4 shadow-lg">
@@ -117,12 +123,13 @@ export function InvestorPortalLogin({ onNavigate, onLogin }: InvestorPortalLogin
               </div>
 
               <Button 
-                type="submit" 
+                type="submit"
+                disabled={isSubmitting}
                 className="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white shadow-lg shadow-purple-500/50 border-0 h-12 text-base transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/60 hover:scale-[1.02]" 
                 size="lg"
               >
                 <LogIn className="mr-2 h-5 w-5" />
-                Sign In
+                {isSubmitting ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
 

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeft, Mail, Phone, MapPin, Briefcase, Calendar, Edit, Upload } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Mail, Phone, MapPin, Briefcase, Calendar, Edit, Upload, Download } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Avatar, AvatarFallback } from '../../ui/avatar';
@@ -8,7 +8,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
 import { Label } from '../../ui/label';
 import { Input } from '../../ui/input';
 import { Badge } from '../../ui/badge';
-import { notifyDemoAction } from '../portalDemo';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../ui/dialog';
+import { toast } from 'sonner@2.0.3';
+import { DocumentUploadButton } from '../DocumentUploadButton';
+import { downloadPortalDocument, getPortalDocumentFile, listPortalDocuments, type PortalDocument } from '../../../services/modules/documentService';
+import { getPortalRecord, savePortalRecord } from '../../../services/modules/portalDataService';
+import {
+  employeeEmergencyContactSeed,
+  employeeProfileSeed,
+  type EmployeeEmergencyContact,
+  type EmployeeProfileRecord,
+} from '../../../services/mocks/employeeSeedData';
 
 interface EmployeeProfileProps {
   onNavigate: (page: string) => void;
@@ -16,33 +26,95 @@ interface EmployeeProfileProps {
 }
 
 export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeProfileProps) {
-  const profile = {
-    name: 'John Doe',
-    employeeId: 'EMP-12345',
-    designation: 'Senior Software Engineer',
-    department: 'Technology',
-    email: 'john.doe@rudrants.com',
-    phone: '+1 (555) 123-4567',
-    location: 'New York, USA',
-    joinDate: '2020-06-15',
-    manager: 'Jane Smith',
-    reportingTo: 'Michael Johnson',
-    employmentType: 'Full Time',
-    workMode: 'Hybrid',
+  const [profile, setProfile] = useState<EmployeeProfileRecord>(employeeProfileSeed);
+  const [profileDraft, setProfileDraft] = useState<EmployeeProfileRecord>(employeeProfileSeed);
+  const [emergency, setEmergency] = useState<EmployeeEmergencyContact>(employeeEmergencyContactSeed);
+  const [uploadedDocuments, setUploadedDocuments] = useState<PortalDocument[]>([]);
+  const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [sampleDocumentName, setSampleDocumentName] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      getPortalRecord<EmployeeProfileRecord>('employee', 'profile'),
+      getPortalRecord<EmployeeEmergencyContact>('employee', 'emergency-contact'),
+      listPortalDocuments('employee'),
+    ]).then(([profileResponse, emergencyResponse, documentResponse]) => {
+      if (!active) return;
+      if (!profileResponse.success) toast.error(profileResponse.message);
+      else if (profileResponse.data) {
+        setProfile(profileResponse.data);
+        setProfileDraft(profileResponse.data);
+      }
+      if (!emergencyResponse.success) toast.error(emergencyResponse.message);
+      else if (emergencyResponse.data) setEmergency(emergencyResponse.data);
+      if (!documentResponse.success) toast.error(documentResponse.message);
+      else setUploadedDocuments(documentResponse.data);
+    }).catch((error) => toast.error(error instanceof Error ? error.message : 'Unable to load employee profile data.'));
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  const handleProfileSave = async () => {
+    const updated = {
+      ...profileDraft,
+      name: profileDraft.name.trim(),
+      phone: profileDraft.phone.trim(),
+      location: profileDraft.location.trim(),
+    };
+    if (!updated.name || !updated.phone || !updated.location) {
+      toast.error('Name, phone number, and location are required.');
+      return;
+    }
+    const response = await savePortalRecord('employee', 'profile', updated);
+    if (!response.success) {
+      toast.error(response.message);
+      return;
+    }
+    setProfile(updated);
+    setIsProfileDialogOpen(false);
+    toast.success('Profile saved in this browser.');
   };
 
-  const [emergency, setEmergency] = useState({
-    name: 'Jane Doe',
-    relationship: 'Spouse',
-    phone: '+1 (555) 987-6543',
-    email: 'jane.doe@email.com',
-  });
+  const handleEmergencySave = async () => {
+    if (!emergency.name.trim() || !emergency.phone.trim()) {
+      toast.error('Contact name and phone number are required.');
+      return;
+    }
+    const response = await savePortalRecord('employee', 'emergency-contact', emergency);
+    if (!response.success) {
+      toast.error(response.message);
+      return;
+    }
+    toast.success('Emergency contact saved in this browser.');
+  };
+
+  const handlePreview = async (documentId: string) => {
+    const response = await getPortalDocumentFile('employee', documentId);
+    if (!response.success) {
+      toast.error(response.message);
+      return;
+    }
+    setPreviewUrl(URL.createObjectURL(response.data.file));
+  };
 
   const documents = [
-    { id: 1, name: 'Offer Letter', type: 'PDF', size: '245 KB', uploadedOn: '2020-06-01' },
-    { id: 2, name: 'Employment Contract', type: 'PDF', size: '187 KB', uploadedOn: '2020-06-01' },
-    { id: 3, name: 'ID Proof - Passport', type: 'PDF', size: '892 KB', uploadedOn: '2020-06-10' },
-    { id: 4, name: 'Address Proof', type: 'PDF', size: '456 KB', uploadedOn: '2020-06-10' },
+    { id: 'seed-offer-letter', name: 'Offer Letter', type: 'PDF', size: '245 KB', uploadedOn: '2020-06-01', documentId: null },
+    { id: 'seed-employment-contract', name: 'Employment Contract', type: 'PDF', size: '187 KB', uploadedOn: '2020-06-01', documentId: null },
+    { id: 'seed-passport', name: 'ID Proof - Passport', type: 'PDF', size: '892 KB', uploadedOn: '2020-06-10', documentId: null },
+    { id: 'seed-address-proof', name: 'Address Proof', type: 'PDF', size: '456 KB', uploadedOn: '2020-06-10', documentId: null },
+    ...uploadedDocuments.map((document) => ({
+      id: document.id,
+      name: document.name,
+      type: document.name.split('.').pop()?.toUpperCase() ?? 'FILE',
+      size: `${(document.size / 1024).toFixed(1)} KB`,
+      uploadedOn: document.uploadedAt.slice(0, 10),
+      documentId: document.id,
+    })),
   ];
 
   return (
@@ -58,7 +130,13 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                 Back to Dashboard
               </Button>
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Profile editing')}>
+            <Button
+              className="bg-blue-600 hover:bg-blue-700"
+              onClick={() => {
+                setProfileDraft(profile);
+                setIsProfileDialogOpen(true);
+              }}
+            >
               <Edit className="h-4 w-4 mr-2" />
               Edit Profile
             </Button>
@@ -205,7 +283,7 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                       </div>
                     </div>
                     <div className="mt-6">
-                      <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Emergency contact update')}>
+                      <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => void handleEmergencySave()}>
                         Update Emergency Contact
                       </Button>
                     </div>
@@ -218,10 +296,15 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle>My Documents</CardTitle>
-                      <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => notifyDemoAction('Document upload')}>
+                      <DocumentUploadButton
+                        portal="employee"
+                        category="Employment"
+                        className="bg-blue-600 hover:bg-blue-700"
+                        onUploaded={(document) => setUploadedDocuments((current) => [document, ...current])}
+                      >
                         <Upload className="h-4 w-4 mr-2" />
                         Upload Document
-                      </Button>
+                      </DocumentUploadButton>
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -246,13 +329,77 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
                               <td className="py-3 px-4">{doc.size}</td>
                               <td className="py-3 px-4">{new Date(doc.uploadedOn).toLocaleDateString()}</td>
                               <td className="py-3 px-4 text-center">
-                                <Button variant="ghost" size="sm" onClick={() => notifyDemoAction('Employee document preview')}>View</Button>
+                                {doc.documentId ? (
+                                  <>
+                                    <Button variant="ghost" size="sm" onClick={() => void handlePreview(doc.documentId!)}>
+                                      View
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={async () => {
+                                      const response = await downloadPortalDocument('employee', doc.documentId!);
+                                      if (!response.success) toast.error(response.message);
+                                    }} aria-label={`Download ${doc.name}`}>
+                                      <Download className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                ) : (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setSampleDocumentName(doc.name)}
+                                  >
+                                    View
+                                  </Button>
+                                )}
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
+                    <Dialog open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Edit personal profile</DialogTitle>
+                          <DialogDescription>Changes are saved to this browser&apos;s employee demo profile.</DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <Label htmlFor="employee-profile-name">Full name</Label>
+                            <Input id="employee-profile-name" value={profileDraft.name} onChange={(event) => setProfileDraft((current) => ({ ...current, name: event.target.value }))} />
+                          </div>
+                          <div>
+                            <Label htmlFor="employee-profile-phone">Phone number</Label>
+                            <Input id="employee-profile-phone" value={profileDraft.phone} onChange={(event) => setProfileDraft((current) => ({ ...current, phone: event.target.value }))} />
+                          </div>
+                          <div>
+                            <Label htmlFor="employee-profile-location">Location</Label>
+                            <Input id="employee-profile-location" value={profileDraft.location} onChange={(event) => setProfileDraft((current) => ({ ...current, location: event.target.value }))} />
+                          </div>
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" onClick={() => setIsProfileDialogOpen(false)}>Cancel</Button>
+                            <Button onClick={() => void handleProfileSave()}>Save Profile</Button>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                    <Dialog open={Boolean(previewUrl)} onOpenChange={(open) => { if (!open) setPreviewUrl(null); }}>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Employee document preview</DialogTitle>
+                          <DialogDescription>Uploaded document stored in this browser.</DialogDescription>
+                        </DialogHeader>
+                        {previewUrl && <iframe title="Employee document preview" src={previewUrl} className="h-[65vh] w-full rounded border" />}
+                      </DialogContent>
+                    </Dialog>
+                    <Dialog open={sampleDocumentName !== null} onOpenChange={(open) => { if (!open) setSampleDocumentName(null); }}>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>{sampleDocumentName}</DialogTitle>
+                          <DialogDescription>This is an illustrative demo record; its original file is not available in the browser demo.</DialogDescription>
+                        </DialogHeader>
+                        <p className="text-sm text-gray-600">Upload a document to this profile to preview and download an actual file stored in this browser.</p>
+                      </DialogContent>
+                    </Dialog>
                   </CardContent>
                 </Card>
               </TabsContent>
