@@ -55,25 +55,25 @@ export function Contact({ onNavigate }: ContactProps) {
       city: 'San Francisco',
       address: '123 Tech Boulevard, CA 94025',
       phone: '+1 (555) 123-4567',
-      email: 'sf@techvista.com',
+      email: 'sf@rudrants.com',
     },
     {
       city: 'New York',
       address: '456 Innovation Ave, NY 10001',
       phone: '+1 (555) 234-5678',
-      email: 'ny@techvista.com',
+      email: 'ny@rudrants.com',
     },
     {
       city: 'London',
       address: '789 Digital Street, EC1A 1BB',
       phone: '+44 20 1234 5678',
-      email: 'london@techvista.com',
+      email: 'london@rudrants.com',
     },
     {
       city: 'Singapore',
       address: '101 Tech Park Road, 238801',
       phone: '+65 1234 5678',
-      email: 'sg@techvista.com',
+      email: 'sg@rudrants.com',
     },
   ];
 
@@ -207,8 +207,8 @@ export function Contact({ onNavigate }: ContactProps) {
                     <Mail className="h-6 w-6 text-blue-600 mr-4 flex-shrink-0 mt-1" />
                     <div>
                       <h4 className="mb-1">Email</h4>
-                      <p className="text-gray-600">info@techvista.com</p>
-                      <p className="text-gray-600">support@techvista.com</p>
+                      <p className="text-gray-600">info@rudrants.com</p>
+                      <p className="text-gray-600">support@rudrants.com</p>
                     </div>
                   </div>
 

@@ -26,7 +26,7 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
     {
       id: 'EMP001',
       name: 'Sarah Johnson',
-      email: 'sarah.j@techvista.com',
+      email: 'sarah.j@rudrants.com',
       phone: '+1 (555) 123-4567',
       department: 'Engineering',
       position: 'Senior Developer',
@@ -37,7 +37,7 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
     {
       id: 'EMP002',
       name: 'Michael Chen',
-      email: 'michael.c@techvista.com',
+      email: 'michael.c@rudrants.com',
       phone: '+1 (555) 234-5678',
       department: 'Marketing',
       position: 'Marketing Manager',
@@ -48,7 +48,7 @@ export function HRDashboard({ onNavigate, onLogout }: HRDashboardProps) {
     {
       id: 'EMP003',
       name: 'Emily Rodriguez',
-      email: 'emily.r@techvista.com',
+      email: 'emily.r@rudrants.com',
       phone: '+1 (555) 345-6789',
       department: 'Sales',
       position: 'Sales Executive',

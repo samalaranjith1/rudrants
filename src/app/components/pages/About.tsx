@@ -32,7 +32,7 @@ export function About({ onNavigate }: AboutProps) {
   ];
 
   const milestones = [
-    { year: '2003', event: 'TechVista Founded' },
+    { year: '2003', event: 'Rudrants Founded' },
     { year: '2010', event: 'Expanded to 20 Countries' },
     { year: '2015', event: 'Reached 5,000 Employees' },
     { year: '2020', event: 'Launched AI Division' },
@@ -67,7 +67,7 @@ export function About({ onNavigate }: AboutProps) {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-blue-600 to-blue-800 text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="mb-6">About TechVista</h1>
+          <h1 className="mb-6">About Rudrants</h1>
           <p className="text-blue-100 max-w-3xl mx-auto">
             We are a global technology consulting and services company, empowering businesses to navigate their digital transformation journey with confidence.
           </p>
@@ -107,7 +107,7 @@ export function About({ onNavigate }: AboutProps) {
             <div>
               <h2 className="mb-6">Our Story</h2>
               <p className="text-gray-600 mb-4">
-                Founded in 2003, TechVista began with a simple vision: to help businesses harness the power of technology to achieve their goals. What started as a small consulting firm has grown into a global powerhouse serving Fortune 500 companies across six continents.
+                Founded in 2003, Rudrants began with a simple vision: to help businesses harness the power of technology to achieve their goals. What started as a small consulting firm has grown into a global powerhouse serving Fortune 500 companies across six continents.
               </p>
               <p className="text-gray-600 mb-4">
                 Over the past two decades, we've been at the forefront of every major technology shift—from cloud computing and big data to artificial intelligence and quantum computing. Our success is built on unwavering commitment to our clients and our people.

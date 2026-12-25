@@ -174,7 +174,7 @@ export function EmployeeITSupport({ onNavigate, userRole = 'employee' }: Employe
                     </div>
                     <div className="p-3 bg-purple-50 rounded-lg">
                       <h4 className="mb-1 text-sm">Email Support</h4>
-                      <p className="text-sm text-gray-600">itsupport@techvista.com</p>
+                      <p className="text-sm text-gray-600">itsupport@rudrants.com</p>
                     </div>
                     <Button variant="outline" className="w-full">
                       View Knowledge Base

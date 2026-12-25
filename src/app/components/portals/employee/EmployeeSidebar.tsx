@@ -207,7 +207,7 @@ export function EmployeeSidebar({ onNavigate, currentPage, userRole }: EmployeeS
       <div className="p-4 border-b border-white/10">
         <div className="bg-gradient-to-r from-blue-500/20 to-indigo-500/20 backdrop-blur-xl border border-white/20 text-white px-4 py-3 rounded-xl flex items-center shadow-lg">
           <Building2 className="h-5 w-5 mr-2" />
-          <span className="font-semibold">TechVista Portal</span>
+          <span className="font-semibold">Rudrants Portal</span>
         </div>
       </div>
 

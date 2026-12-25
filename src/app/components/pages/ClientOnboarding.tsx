@@ -315,7 +315,7 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
             </div>
 
             <div>
-              <Label htmlFor="expectations">Expectations from TechVista</Label>
+              <Label htmlFor="expectations">Expectations from Rudrants</Label>
               <Textarea
                 id="expectations"
                 value={formData.expectations}

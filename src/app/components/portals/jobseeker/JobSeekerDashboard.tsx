@@ -56,7 +56,7 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
 
   const applications = [
     {
-      company: 'TechVista Solutions',
+      company: 'Rudrants - Software Tech Solutions',
       position: 'React Developer',
       status: 'Interview Scheduled',
       date: '2024-01-15',
@@ -83,7 +83,7 @@ export function JobSeekerDashboard({ onNavigate, onLogout }: JobSeekerDashboardP
 
   const upcomingInterviews = [
     {
-      company: 'TechVista Solutions',
+      company: 'Rudrants - Software Tech Solutions',
       position: 'React Developer',
       date: '2024-01-20',
       time: '10:00 AM',

@@ -11,6 +11,7 @@ import {
 } from './ui/navigation-menu';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { motion, AnimatePresence } from 'motion/react';
+import { BrandLogo } from './BrandLogo';
 
 interface NavigationProps {
   currentPage: string;
@@ -68,9 +69,7 @@ export function Navigation({ currentPage, onNavigate }: NavigationProps) {
             className="cursor-pointer flex items-center"
             onClick={() => handleNavigation('home')}
           >
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 rounded-lg shadow-lg">
-              <span>TechVista</span>
-            </div>
+            <BrandLogo compact />
           </div>
 
           {/* Desktop Navigation */}

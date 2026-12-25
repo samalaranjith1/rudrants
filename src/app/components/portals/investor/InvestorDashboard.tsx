@@ -49,7 +49,7 @@ export function InvestorDashboard({ onNavigate, onLogout }: InvestorDashboardPro
 
   const investments = [
     {
-      company: 'TechVista AI Solutions',
+      company: 'Rudrants - Software Tech Solutions',
       sector: 'Artificial Intelligence',
       invested: '$500K',
       currentValue: '$750K',

@@ -6,6 +6,7 @@ import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Progress } from '../../ui/progress';
+import { BrandLogo } from '../../BrandLogo';
 
 interface ClientDashboardProps {
   onNavigate: (page: string) => void;
@@ -61,8 +62,8 @@ export function ClientDashboard({ onNavigate, onLogout }: ClientDashboardProps) 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className="bg-blue-600 text-white px-3 py-2 rounded mr-4">
-                <span>TechVista</span>
+              <div className="bg-white border border-gray-200 px-2 py-1 rounded mr-4">
+                <BrandLogo compact />
               </div>
               <h1>Client Portal</h1>
             </div>

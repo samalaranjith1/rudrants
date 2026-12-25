@@ -28,12 +28,12 @@ export function CompanyPortalLogin({ onNavigate, onLogin }: CompanyPortalLoginPr
     }
 
     // Demo credentials
-    if (formData.email === 'admin@techvista.com' && formData.password === 'admin123') {
+    if (formData.email === 'admin@rudrants.com' && formData.password === 'admin123') {
       toast.success('Welcome to Company Management Portal!');
       onLogin();
       onNavigate('company-portal-dashboard');
     } else {
-      toast.error('Invalid credentials. Try: admin@techvista.com / admin123');
+      toast.error('Invalid credentials. Try: admin@rudrants.com / admin123');
     }
   };
 
@@ -58,7 +58,7 @@ export function CompanyPortalLogin({ onNavigate, onLogin }: CompanyPortalLoginPr
             <div className="flex items-center justify-center">
               <div className="bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-xl border border-white/30 text-white px-8 py-5 rounded-2xl inline-flex items-center shadow-lg">
                 <Building2 className="h-7 w-7 mr-3" />
-                <span className="text-2xl font-semibold tracking-wide">TechVista</span>
+                <span className="text-2xl font-semibold tracking-wide">Rudrants</span>
                 <Sparkles className="h-5 w-5 ml-2 text-amber-300" />
               </div>
             </div>
@@ -80,7 +80,7 @@ export function CompanyPortalLogin({ onNavigate, onLogin }: CompanyPortalLoginPr
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="admin@techvista.com"
+                  placeholder="admin@rudrants.com"
                   className="mt-2 bg-white/10 border-white/20 text-white placeholder:text-white/50 backdrop-blur-xl focus:bg-white/20 focus:border-white/40 transition-all duration-300"
                 />
               </div>
@@ -132,7 +132,7 @@ export function CompanyPortalLogin({ onNavigate, onLogin }: CompanyPortalLoginPr
               <div className="space-y-2 text-slate-200 text-sm">
                 <p className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                   <span>• Admin Email:</span> 
-                  <span className="font-mono bg-white/10 px-3 py-1 rounded">admin@techvista.com</span>
+                  <span className="font-mono bg-white/10 px-3 py-1 rounded">admin@rudrants.com</span>
                 </p>
                 <p className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                   <span>• Password:</span> 

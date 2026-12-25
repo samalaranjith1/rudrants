@@ -399,7 +399,7 @@ export function Home({ onNavigate }: HomeProps) {
                 position: 'Chief Technology Officer',
                 company: 'GlobalRetail Corp',
                 image: 'https://images.unsplash.com/photo-1758599543111-a7ed48b8ad2c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmZW1hbGUlMjBDRU8lMjBleGVjdXRpdmUlMjBwcm9mZXNzaW9uYWx8ZW58MXx8fHwxNzc0NjY0NzI1fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-                testimonial: 'TechVista transformed our entire cloud infrastructure in record time. Their expertise and professionalism exceeded our expectations. The migration was seamless and we saw immediate cost savings.',
+                testimonial: 'Rudrants transformed our entire cloud infrastructure in record time. Their expertise and professionalism exceeded our expectations. The migration was seamless and we saw immediate cost savings.',
                 rating: 5,
               },
               {
@@ -407,7 +407,7 @@ export function Home({ onNavigate }: HomeProps) {
                 position: 'CEO',
                 company: 'FinanceHub International',
                 image: 'https://images.unsplash.com/photo-1758518727888-ffa196002e59?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMGV4ZWN1dGl2ZSUyMHByb2Zlc3Npb25hbCUyMHBvcnRyYWl0fGVufDF8fHx8MTc3NDY1NjIwOXww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-                testimonial: 'Working with TechVista on our digital banking platform was a game-changer. They delivered a world-class solution that has revolutionized how we serve our customers. Truly exceptional partners.',
+                testimonial: 'Working with Rudrants on our digital banking platform was a game-changer. They delivered a world-class solution that has revolutionized how we serve our customers. Truly exceptional partners.',
                 rating: 5,
               },
               {
@@ -415,7 +415,7 @@ export function Home({ onNavigate }: HomeProps) {
                 position: 'VP of Technology',
                 company: 'MediCare Health Systems',
                 image: 'https://images.unsplash.com/photo-1758599543154-76ec1c4257df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMGxlYWRlciUyMHByb2Zlc3Npb25hbCUyMG1hbGV8ZW58MXx8fHwxNzc0NjY0NzI1fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-                testimonial: 'The AI-powered healthcare system TechVista implemented has significantly improved our operational efficiency and patient care quality. Their team\'s deep understanding of healthcare regulations was invaluable.',
+                testimonial: 'The AI-powered healthcare system Rudrants implemented has significantly improved our operational efficiency and patient care quality. Their team\'s deep understanding of healthcare regulations was invaluable.',
                 rating: 5,
               },
             ].map((testimonial, index) => (
@@ -554,7 +554,7 @@ export function Home({ onNavigate }: HomeProps) {
                   <Award className="h-4 w-4" />
                   <span className="text-sm">Why Choose Us</span>
                 </div>
-                <h2 className="mb-6">Why Choose TechVista?</h2>
+                <h2 className="mb-6">Why Choose Rudrants?</h2>
               </motion.div>
               <div className="space-y-3 md:space-y-4">
                 {[

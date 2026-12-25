@@ -6,6 +6,7 @@ import { Button } from '../../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
 import { Badge } from '../../ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
+import { BrandLogo } from '../../BrandLogo';
 
 interface AdminDashboardProps {
   onNavigate: (page: string) => void;
@@ -55,8 +56,8 @@ export function AdminDashboard({ onNavigate, onLogout }: AdminDashboardProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className="bg-red-600 text-white px-3 py-2 rounded mr-4">
-                <span>TechVista</span>
+              <div className="bg-white border border-gray-200 px-2 py-1 rounded mr-4">
+                <BrandLogo compact />
               </div>
               <h1>Admin Dashboard</h1>
             </div>

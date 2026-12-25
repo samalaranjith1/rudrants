@@ -60,7 +60,7 @@ export function EmployeePortalLogin({ onNavigate, onLogin }: EmployeePortalLogin
             <div className="flex items-center justify-center">
               <div className="bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-xl border border-white/30 text-white px-8 py-5 rounded-2xl inline-flex items-center shadow-lg">
                 <Building2 className="h-7 w-7 mr-3" />
-                <span className="text-2xl font-semibold tracking-wide">TechVista</span>
+                <span className="text-2xl font-semibold tracking-wide">Rudrants</span>
                 <Sparkles className="h-5 w-5 ml-2 text-yellow-300" />
               </div>
             </div>

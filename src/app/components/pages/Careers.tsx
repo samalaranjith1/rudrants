@@ -119,7 +119,7 @@ export function Careers({ onNavigate }: CareersProps) {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-blue-600 to-blue-800 text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="mb-6">Build Your Career at TechVista</h1>
+          <h1 className="mb-6">Build Your Career at Rudrants</h1>
           <p className="text-blue-100 max-w-2xl mx-auto mb-8">
             Join a team of passionate innovators shaping the future of technology. We're looking for talented individuals who want to make an impact.
           </p>
@@ -144,7 +144,7 @@ export function Careers({ onNavigate }: CareersProps) {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="mb-4">Why Join TechVista?</h2>
+            <h2 className="mb-4">Why Join Rudrants?</h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
               We invest in our people and provide an environment where you can thrive
             </p>

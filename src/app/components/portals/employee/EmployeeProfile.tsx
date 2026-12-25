@@ -19,7 +19,7 @@ export function EmployeeProfile({ onNavigate, userRole = 'employee' }: EmployeeP
     employeeId: 'EMP-12345',
     designation: 'Senior Software Engineer',
     department: 'Technology',
-    email: 'john.doe@techvista.com',
+    email: 'john.doe@rudrants.com',
     phone: '+1 (555) 123-4567',
     location: 'New York, USA',
     joinDate: '2020-06-15',

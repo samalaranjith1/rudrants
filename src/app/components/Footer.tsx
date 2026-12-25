@@ -1,4 +1,5 @@
 import { Linkedin, Twitter, Facebook, Youtube, Mail, Phone, MapPin } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -16,8 +17,8 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div>
-            <div className="bg-blue-600 text-white px-3 py-2 rounded inline-block mb-4">
-              <span>TechVista</span>
+            <div className="mb-4 rounded-lg bg-white p-1.5 inline-block">
+              <BrandLogo compact />
             </div>
             <p className="mb-4">
               Leading the digital transformation journey with innovative solutions and expert consulting.
@@ -138,14 +139,14 @@ export function Footer({ onNavigate }: FooterProps) {
               </li>
               <li className="flex items-center">
                 <Mail className="h-5 w-5 mr-2 flex-shrink-0" />
-                <span>info@techvista.com</span>
+                <span>info@rudrants.com</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-gray-800 mt-12 pt-8 text-center">
-          <p>&copy; 2025 TechVista Solutions. All rights reserved.</p>
+          <p>&copy; 2025 Rudrants - Software Tech Solutions. All rights reserved.</p>
         </div>
       </div>
     </footer>
