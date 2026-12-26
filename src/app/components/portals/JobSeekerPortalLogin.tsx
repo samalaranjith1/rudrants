@@ -9,6 +9,8 @@ import { toast } from 'sonner@2.0.3';
 import { motion } from 'motion/react';
 import { BrandLogo } from '../BrandLogo';
 import { login as authenticate, registerJobSeeker, type AuthSession } from '../../services/modules/authService';
+import { PortalAccessNotice } from './PortalAccessNotice';
+import { apiConfig } from '../../services/api/apiConfig';
 
 interface JobSeekerPortalLoginProps {
   onNavigate: (page: string) => void;
@@ -164,6 +166,7 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
               </Button>
             </form>
 
+            <PortalAccessNotice portal="job seeker">
             <div className="mt-6 p-5 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl rounded-xl border border-white/20 shadow-lg">
               <p className="mb-3 text-white flex items-center">
                 <Sparkles className="h-4 w-4 mr-2 text-yellow-300" />
@@ -180,6 +183,7 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
                 </p>
               </div>
             </div>
+            </PortalAccessNotice>
 
             <div className="mt-6 text-center space-y-3">
               <div className="text-sm text-orange-100">
@@ -205,7 +209,11 @@ export function JobSeekerPortalLogin({ onNavigate, onLogin }: JobSeekerPortalLog
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Create a Job Seeker demo account</DialogTitle>
-            <DialogDescription>This account and its password are stored in this browser only. Do not use a real or reused password.</DialogDescription>
+            <DialogDescription>
+              {apiConfig.mode === 'http'
+                ? 'Your account is stored securely by the Rudrants backend. Use a unique password.'
+                : 'This account and its password are stored in this browser only. Do not use a real or reused password.'}
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label htmlFor="registration-name">Full name</Label><Input id="registration-name" autoComplete="name" value={registration.name} onChange={(event) => setRegistration((current) => ({ ...current, name: event.target.value }))} /></div>

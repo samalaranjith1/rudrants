@@ -1,4 +1,5 @@
 import { apiRequest, setApiAccessToken } from '../api/apiClient';
+import { apiConfig } from '../api/apiConfig';
 import { apiEndpoints } from '../api/endpoints';
 import { readCollection, readRecord, removeRecord, writeCollection, writeRecord } from '../api/mockStore';
 import { apiFailure, ApiException, type ApiResponse } from '../api/apiTypes';
@@ -179,23 +180,32 @@ export async function registerJobSeeker(input: JobSeekerRegistrationInput): Prom
 }
 
 export function getSession(): AuthSession | null {
-  const session = readRecord<unknown>(sessionKey);
-  if (session !== null && !isAuthSession(session)) {
+  const storedSession = readRecord<unknown>(sessionKey);
+  if (storedSession !== null && !isAuthSession(storedSession)) {
     throw new ApiException('The stored portal session is invalid. Sign in again to replace it.', 'INVALID_STORED_SESSION');
+  }
+  let session: AuthSession | null = storedSession === null ? null : storedSession;
+  if (apiConfig.mode === 'http' && session?.accessToken.startsWith('demo-')) {
+    removeRecord(sessionKey);
+    session = null;
   }
   setApiAccessToken(session?.accessToken ?? null);
   return session;
 }
 
-export function logout(portal: PortalId): ApiResponse<null> {
+export async function logout(portal: PortalId): Promise<ApiResponse<null>> {
   try {
     const session = getSession();
     if (session && session.portal !== portal) {
       return apiFailure('The active session belongs to another portal.', 'SESSION_MISMATCH');
     }
 
+    const response = session
+      ? await apiRequest<null>(apiEndpoints.auth.logout, { method: 'POST' })
+      : { success: true as const, message: 'Signed out.', data: null };
     removeRecord(sessionKey);
     setApiAccessToken(null);
+    if (!response.success) return response;
     return { success: true, message: 'Signed out.', data: null };
   } catch (error) {
     return apiFailure(

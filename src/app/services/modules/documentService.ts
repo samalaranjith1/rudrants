@@ -1,4 +1,5 @@
-import { apiRequest } from '../api/apiClient';
+import { apiDownload, apiRequest } from '../api/apiClient';
+import { apiConfig } from '../api/apiConfig';
 import { apiEndpoints } from '../api/endpoints';
 import { ApiException, type ApiResponse } from '../api/apiTypes';
 import { getSession, type PortalId } from './authService';
@@ -77,10 +78,8 @@ function runTransaction<T>(
 }
 
 function endpointFor(portal: PortalId) {
-  if (portal === 'client') return apiEndpoints.client.documents;
-  if (portal === 'employee') return apiEndpoints.employee.documents;
-  if (portal === 'jobseeker') return apiEndpoints.jobSeeker.profile;
-  return `/${portal}/documents`;
+  const apiPortal = portal === 'jobseeker' ? 'job-seeker' : portal;
+  return `/${apiPortal}/documents`;
 }
 
 export function listPortalDocuments(portal: PortalId): Promise<ApiResponse<PortalDocument[]>> {
@@ -101,6 +100,16 @@ export function uploadPortalDocument(
   file: File,
   category: string,
 ): Promise<ApiResponse<PortalDocument>> {
+  if (apiConfig.mode === 'http') {
+    const formData = new FormData();
+    formData.set('file', file);
+    formData.set('category', category);
+    return apiRequest(endpointFor(portal), {
+      method: 'POST',
+      body: formData,
+      successMessage: 'Document uploaded to the server.',
+    });
+  }
   return apiRequest(endpointFor(portal), {
     method: 'POST',
     body: { name: file.name, size: file.size, type: file.type, category },
@@ -136,6 +145,19 @@ export function getPortalDocumentFile(
   portal: PortalId,
   documentId: string,
 ): Promise<ApiResponse<StoredPortalDocument>> {
+  if (apiConfig.mode === 'http') {
+    return (async () => {
+      const metadata = await apiRequest<PortalDocument>(`${endpointFor(portal)}/${encodeURIComponent(documentId)}`);
+      if (!metadata.success) return metadata;
+      const downloaded = await apiDownload(`${endpointFor(portal)}/${encodeURIComponent(documentId)}/content`);
+      if (!downloaded.success) return downloaded;
+      return {
+        success: true,
+        message: 'Document downloaded.',
+        data: { ...metadata.data, file: downloaded.data },
+      };
+    })();
+  }
   return apiRequest(`${endpointFor(portal)}/${encodeURIComponent(documentId)}`, {
     mock: async () => {
       const session = requirePortal(portal);
@@ -166,6 +188,12 @@ export async function downloadPortalDocument(portal: PortalId, documentId: strin
 }
 
 export function deletePortalDocument(portal: PortalId, documentId: string): Promise<ApiResponse<null>> {
+  if (apiConfig.mode === 'http') {
+    return apiRequest(`${endpointFor(portal)}/${encodeURIComponent(documentId)}`, {
+      method: 'DELETE',
+      successMessage: 'Document removed from the server.',
+    });
+  }
   return apiRequest(`${endpointFor(portal)}/${encodeURIComponent(documentId)}`, {
     method: 'DELETE',
     successMessage: 'Document removed from this browser.',

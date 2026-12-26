@@ -4,10 +4,13 @@ import { toast } from 'sonner@2.0.3';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { resetDemoEnvironment } from '../../services/modules/demoResetService';
+import { apiConfig } from '../../services/api/apiConfig';
 
 export function DemoResetButton({ className }: { className?: string } = {}) {
   const [open, setOpen] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+
+  if (apiConfig.mode === 'http') return null;
 
   const handleReset = async () => {
     setIsResetting(true);

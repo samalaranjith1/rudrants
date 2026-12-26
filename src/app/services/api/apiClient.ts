@@ -26,6 +26,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isFormDataBody(body: unknown): body is FormData {
+  return typeof FormData !== 'undefined' && body instanceof FormData;
+}
+
+function serializeRequestBody(body: unknown): BodyInit | undefined {
+  if (body === undefined) return undefined;
+  return isFormDataBody(body) ? body : JSON.stringify(body);
+}
+
 function normalizeHttpResponse<T>(payload: unknown): ApiResponse<T> {
   if (!isRecord(payload) || typeof payload.success !== 'boolean' || typeof payload.message !== 'string') {
     return apiFailure('The server returned an invalid response.', 'INVALID_RESPONSE');
@@ -93,12 +102,14 @@ async function requestHttp<T>(
   options.signal?.addEventListener('abort', abortFromCaller, { once: true });
 
   const headers = new Headers({ Accept: 'application/json' });
-  if (options.body !== undefined) {
+  const isFormData = isFormDataBody(options.body);
+  if (options.body !== undefined && !isFormData) {
     headers.set('Content-Type', 'application/json');
   }
   if (accessToken) {
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
+  const requestBody = serializeRequestBody(options.body);
 
   try {
     if (!apiConfig.baseUrl) {
@@ -107,7 +118,7 @@ async function requestHttp<T>(
     const response = await fetch(`${apiConfig.baseUrl}${endpoint}`, {
       method: options.method ?? 'GET',
       headers,
-      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+      ...(requestBody !== undefined ? { body: requestBody } : {}),
       signal: controller.signal,
     });
 
@@ -135,6 +146,42 @@ async function requestHttp<T>(
   } finally {
     clearTimeout(timeoutId);
     options.signal?.removeEventListener('abort', abortFromCaller);
+  }
+}
+
+export async function apiDownload(endpoint: string): Promise<ApiResponse<Blob>> {
+  const headers = new Headers();
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), apiConfig.timeoutMs);
+
+  try {
+    const response = await fetch(`${apiConfig.baseUrl}${endpoint}`, {
+      headers,
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      let payload: unknown;
+      try {
+        payload = await response.json();
+      } catch {
+        return apiFailure('The server could not download this file.', `HTTP_${response.status}`);
+      }
+      const normalized = normalizeHttpResponse<Blob>(payload);
+      return normalized.success
+        ? apiFailure('The server could not download this file.', `HTTP_${response.status}`)
+        : normalized;
+    }
+    return { success: true, message: 'File downloaded.', data: await response.blob() };
+  } catch {
+    return apiFailure(
+      controller.signal.aborted
+        ? 'The file download timed out.'
+        : 'Unable to reach the server. Please retry.',
+      controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR',
+    );
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

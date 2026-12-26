@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner@2.0.3';
 import { Button } from '../ui/button';
 import { uploadPortalDocument, type PortalDocument } from '../../services/modules/documentService';
+import { apiConfig } from '../../services/api/apiConfig';
 import type { PortalId } from '../../services/modules/authService';
 
 interface DocumentUploadButtonProps {
@@ -37,7 +38,7 @@ export function DocumentUploadButton({
         return;
       }
       onUploaded?.(response.data);
-      toast.success(`${file.name} saved in this browser.`);
+      toast.success(apiConfig.mode === 'http' ? `${file.name} uploaded.` : `${file.name} saved in this browser.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to save this document.');
     } finally {

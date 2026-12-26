@@ -58,6 +58,7 @@ import { CompanyDashboard } from './components/portals/company/CompanyDashboard'
 import { CompanyPortalLayout } from './components/portals/company/CompanyPortalLayout';
 import { CompanyPortalModule } from './components/portals/company/CompanyPortalModule';
 import { getSession, logout as logoutSession, type AuthSession, type EmployeeRole, type PortalId } from './services/modules/authService';
+import { apiConfig } from './services/api/apiConfig';
 
 const supplementalIndustryPages: Record<string, {
   title: string;
@@ -177,13 +178,10 @@ function AppContent() {
     setAuthState({ session, error: null });
   };
 
-  const handleLogout = (portal: PortalId) => {
-    const response = logoutSession(portal);
-    if (!response.success) {
-      toast.error(response.message);
-      return;
-    }
+  const handleLogout = async (portal: PortalId) => {
+    const response = await logoutSession(portal);
     setAuthState({ session: null, error: null });
+    if (!response.success) toast.error(response.message);
   };
 
   const renderPage = () => {
@@ -1187,12 +1185,14 @@ function AppContent() {
       {!isPortalPage && <Navigation currentPage={currentPage} onNavigate={handleNavigate} />}
       {isPortalPage && (
         <div className={`px-4 py-2 text-center text-xs ${shouldShowCompanyNavigation ? 'border-b border-amber-300/10 bg-[#120f0a] text-amber-200/80' : 'bg-amber-50 text-amber-900'}`} role="status">
-          Portal demo: sign-in and workflows are simulated. Demo changes are saved only in this browser, not sent to Rudrants. Do not enter real credentials.
+          {apiConfig.mode === 'mock'
+            ? 'Portal demo: sign-in and workflows are simulated. Demo changes are saved only in this browser, not sent to Rudrants. Do not enter real credentials.'
+            : 'Backend mode: sign-in, portal records, documents, activity, enquiries, and recruitment use the Rudrants API. Some portal workflows remain demo-only.'}
         </div>
       )}
       {authState.error && (
         <div className="bg-red-50 px-4 py-2 text-center text-sm text-red-800" role="alert">
-          Could not restore the saved demo session: {authState.error} Sign in again to replace it.
+          Could not restore the saved portal session: {authState.error} Sign in again to continue.
         </div>
       )}
       <main className={!isPortalPage ? 'pt-16 md:pt-20' : ''}>{companyPortalPage}</main>

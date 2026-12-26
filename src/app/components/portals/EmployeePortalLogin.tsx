@@ -6,6 +6,7 @@ import { Label } from '../ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { toast } from 'sonner@2.0.3';
 import { BrandLogo } from '../BrandLogo';
+import { PortalAccessNotice } from './PortalAccessNotice';
 import { login as authenticate, type AuthSession } from '../../services/modules/authService';
 
 interface EmployeePortalLoginProps {
@@ -122,6 +123,7 @@ export function EmployeePortalLogin({ onNavigate, onLogin }: EmployeePortalLogin
               </Button>
             </form>
 
+            <PortalAccessNotice portal="employee">
             <div className="mt-6 p-5 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl rounded-xl border border-white/20 shadow-lg">
               <p className="mb-3 text-white flex items-center">
                 <Sparkles className="h-4 w-4 mr-2 text-yellow-300" />
@@ -142,6 +144,7 @@ export function EmployeePortalLogin({ onNavigate, onLogin }: EmployeePortalLogin
                 </p>
               </div>
             </div>
+            </PortalAccessNotice>
 
             <div className="mt-6 text-center space-y-3">
               <div className="text-sm text-blue-100">

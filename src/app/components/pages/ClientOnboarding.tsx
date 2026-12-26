@@ -9,6 +9,7 @@ import { Checkbox } from '../ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { toast } from 'sonner@2.0.3';
 import { SampleContentNotice } from '../SampleContentNotice';
+import { apiConfig } from '../../services/api/apiConfig';
 import { submitClientInquiry } from '../../services/modules/inquiryService';
 
 interface ClientOnboardingProps {
@@ -428,7 +429,9 @@ export function ClientOnboarding({ onNavigate }: ClientOnboardingProps) {
 
         <div className="mb-6">
           <SampleContentNotice>
-            Submitting saves this demo inquiry in this browser. It is not sent to Rudrants.
+            {apiConfig.mode === 'http'
+              ? 'Submitting sends your project enquiry to the Rudrants backend.'
+              : 'Submitting saves this demo inquiry in this browser. It is not sent to Rudrants.'}
           </SampleContentNotice>
         </div>
 

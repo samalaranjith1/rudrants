@@ -1,4 +1,5 @@
 import { apiRequest } from '../api/apiClient';
+import { apiConfig } from '../api/apiConfig';
 import { ApiException, type ApiResponse } from '../api/apiTypes';
 import { readCollection, updateCollection, writeCollection } from '../api/mockStore';
 import { getSession, type PortalId } from './authService';
@@ -16,8 +17,7 @@ function getStorageKey(portal: PortalId, userId: string, collection: string) {
 }
 
 function getEndpoint(portal: PortalId, collection: string) {
-  const apiPortal = portal === 'jobseeker' ? 'job-seeker' : portal;
-  return `/${apiPortal}/${collection}`;
+  return `/portal-data/${portal}/${encodeURIComponent(collection)}`;
 }
 
 export function listPortalRecords<T>(
@@ -25,6 +25,13 @@ export function listPortalRecords<T>(
   collection: string,
   seed: T[],
 ): Promise<ApiResponse<T[]>> {
+  if (apiConfig.mode === 'http') {
+    return apiRequest<T[]>(`${getEndpoint(portal, collection)}/initialize`, {
+      method: 'POST',
+      body: { records: seed },
+      successMessage: 'Portal records loaded.',
+    });
+  }
   return apiRequest(getEndpoint(portal, collection), {
     mock: () => {
       const session = requirePortal(portal);
@@ -40,8 +47,8 @@ export function savePortalRecords<T>(
 ): Promise<ApiResponse<T[]>> {
   return apiRequest(getEndpoint(portal, collection), {
     method: 'PUT',
-    body: records,
-    successMessage: 'Demo changes saved in this browser.',
+    body: { records },
+    successMessage: apiConfig.mode === 'http' ? 'Changes saved to the server.' : 'Demo changes saved in this browser.',
     mock: () => {
       const session = requirePortal(portal);
       return writeCollection(getStorageKey(portal, session.userId, collection), records);
@@ -55,6 +62,17 @@ export function updatePortalRecords<T>(
   seed: T[],
   update: (records: T[]) => T[],
 ): Promise<ApiResponse<T[]>> {
+  if (apiConfig.mode === 'http') {
+    return (async () => {
+      const current = await apiRequest<T[]>(getEndpoint(portal, collection));
+      if (!current.success) return current;
+      return apiRequest<T[]>(getEndpoint(portal, collection), {
+        method: 'PUT',
+        body: { records: update(current.data) },
+        successMessage: 'Changes saved to the server.',
+      });
+    })();
+  }
   return apiRequest(getEndpoint(portal, collection), {
     method: 'PATCH',
     body: { operation: 'update' },
@@ -70,7 +88,7 @@ export function getPortalRecord<T>(
   portal: PortalId,
   recordKey: string,
 ): Promise<ApiResponse<T | null>> {
-  return apiRequest(getEndpoint(portal, recordKey), {
+  return apiRequest(`/portal-data/${portal}/records/${encodeURIComponent(recordKey)}`, {
     mock: () => {
       const session = requirePortal(portal);
       return readCollection<{ id: string; value: T }>(
@@ -86,10 +104,10 @@ export function savePortalRecord<T>(
   recordKey: string,
   value: T,
 ): Promise<ApiResponse<T>> {
-  return apiRequest(getEndpoint(portal, recordKey), {
+  return apiRequest(`/portal-data/${portal}/records/${encodeURIComponent(recordKey)}`, {
     method: 'PUT',
-    body: value,
-    successMessage: 'Demo changes saved in this browser.',
+    body: { value },
+    successMessage: apiConfig.mode === 'http' ? 'Changes saved to the server.' : 'Demo changes saved in this browser.',
     mock: () => {
       const session = requirePortal(portal);
       writeCollection(getStorageKey(portal, session.userId, recordKey), [{ id: recordKey, value }]);
